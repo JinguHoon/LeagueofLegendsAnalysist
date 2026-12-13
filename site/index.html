@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<!-- saved from url=(0052)https://stellar-muffin-fcf99b.netlify.app/index.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=cc8add77-8158-4ab5-b1b5-41eb552f5a53
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>친구들 게임 브리핑</title>
+<meta name="claude:search" content="리그 오브 레전드를 같이 하는 친구 그룹의 솔로랭크 현황판. 계정별·사람별 티어 순위, 승률, 최근 경기, LP 추이 차트, 문파 서열과 실력 서열 비교, 판수 대비 정체 정도를 매긴 벌레 지수, 겹치는 챔피언 비교, 두 계정 맞대결 비교, 변화 기록을 한 화면에서 본다. 카드와 표, 선 차트로 구성된 전적 대시보드로 밝은 테마와 어두운 테마를 모두 지원한다.">
+<link rel="stylesheet" href="./친구들 게임 브리핑_files/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./친구들 게임 브리핑_files/css2">
+<style>
+/* 레이아웃: 위에서 아래로 요약(변화·하이라이트) → 순위표 → LP 차트 → 비교 도구 → 기록. 한 열, 최대 1120px. */
+:root{
+  --bg:#f2f3f7; --card:#ffffff; --ink:#15171c; --ink2:#5b6170; --ink3:#878d9c; --line:#e3e5ec; --soft:#f0f1f5;
+  --accent:#3b55e6; --on-accent:#ffffff; --good:#006c10; --bad:#b3261e; --win:#1b64be; --loss:#c43536;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --s8:#ec4647;
+  --f-display:"Black Han Sans","Pretendard Variable",Pretendard,sans-serif;
+  --f-body:"Pretendard Variable",Pretendard,-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1013; --card:#191919; --ink:#efefef; --ink2:#a6abb6; --ink3:#7d828e; --line:#2c2e35; --soft:#222327;
+    --accent:#8ea0ff; --on-accent:#10122a; --good:#3fc457; --bad:#f07b7c; --win:#519ced; --loss:#eb6263;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1013; --card:#191919; --ink:#efefef; --ink2:#a6abb6; --ink3:#7d828e; --line:#2c2e35; --soft:#222327;
+  --accent:#8ea0ff; --on-accent:#10122a; --good:#3fc457; --bad:#f07b7c; --win:#519ced; --loss:#eb6263;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --s8:#eb6263;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:28px}
+h1{font-family:var(--f-display);font-weight:400;font-size:40px;line-height:1.1;margin:0;letter-spacing:.5px}
+h2{font-size:19px;font-weight:700;margin:0;text-wrap:balance}
+.sub{color:var(--ink2);font-size:14px;margin:0}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.stamp{text-align:right;font-size:13px;color:var(--ink2)}
+.stamp b{color:var(--ink);font-weight:600}
+.top-actions{display:flex;align-items:center;gap:12px}
+.refresh-btn{border:0;border-radius:11px;padding:11px 16px;background:var(--accent);color:var(--on-accent);font:700 14px var(--f-body);cursor:pointer;box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 24%,transparent);transition:transform .18s,opacity .18s}
+.refresh-btn:hover{transform:translateY(-1px)} .refresh-btn:disabled{opacity:.65;cursor:wait;transform:none}
+.refresh-status{font-size:12px;color:var(--ink2);min-height:18px;text-align:right}
+@media(max-width:600px){.top-actions{width:100%;justify-content:space-between}.stamp{text-align:left}}
+section{display:flex;flex-direction:column;gap:12px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:16px 18px}
+
+/* 변화 띠 */
+.change{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.change.hot{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
+.change .lab{font-weight:700;white-space:nowrap}
+.change ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+
+/* 변화 발생: 크게 알림 */
+.change.big{flex-direction:column;gap:6px;border:2px solid var(--accent);padding:20px 22px 12px;position:relative;overflow:hidden;animation:pop .55s cubic-bezier(.2,1.5,.4,1),ring 1.6s ease-out .5s 6}
+.change.big.shake{animation:pop .55s cubic-bezier(.2,1.5,.4,1),shake .5s linear .6s 2,ring 1.6s ease-out 1.6s 5}
+.bighead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;width:100%}
+.siren{font-family:var(--f-display);font-size:38px;line-height:1.1;color:var(--accent);display:inline-flex;align-items:center;gap:12px}
+.siren::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--bad);animation:blink .8s steps(2,jump-none) infinite}
+.bigev{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 0;border-top:1px solid var(--line);width:100%;animation:slide .5s both;animation-delay:calc(var(--i)*140ms + .3s)}
+.kind{font-family:var(--f-display);font-size:20px;padding:4px 0;border-radius:8px;color:var(--card);text-align:center}
+.kind.up{background:var(--good);color:var(--card)} .kind.down{background:var(--bad);color:var(--card)} .kind.flat{background:var(--ink2);color:var(--card)}
+.bigev .bn{font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.bigev .bt{font-size:15px;color:var(--ink2)} .bigev .bt b{color:var(--ink);font-size:17px}
+.bigev .bd{font-family:var(--f-display);font-size:38px;line-height:1;grid-row:1 / 3;grid-column:3;text-align:right}
+#confetti,#global-confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.row.fresh{animation:flash 1.3s ease-in-out 5}
+.newtag{font-size:11px;font-weight:700;color:var(--on-accent);background:var(--accent);border-radius:999px;padding:1px 8px;white-space:nowrap;animation:blink 1s steps(2,jump-none) 8}
+@keyframes pop{from{transform:scale(.94)}to{transform:scale(1)}}
+@keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 18px transparent}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes slide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes blink{0%{opacity:1}100%{opacity:.25}}
+@keyframes flash{50%{background:color-mix(in srgb,var(--accent) 18%,transparent)}}
+@media (prefers-reduced-motion:reduce){.change.big,.change.big.shake,.bigev,.row.fresh,.newtag,.siren::before{animation:none}}
+@media (max-width:600px){.bigev{grid-template-columns:76px minmax(0,1fr)}.bigev .bd{grid-row:auto;grid-column:1 / -1;text-align:left;font-size:30px}.siren{font-size:30px}}
+
+/* 하이라이트 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.tile .k{font-size:12.5px;color:var(--ink2);font-weight:600}
+.tile .n{font-size:18px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.tile .v{font-size:13px;color:var(--ink2)}
+.tile .v b{color:var(--ink);font-weight:700}
+
+/* 컨트롤 */
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.game-switch{display:flex;justify-content:flex-start}
+.game-switch .seg button{padding:8px 18px;font-size:14px}
+.tft-table{width:100%;border-collapse:collapse;min-width:620px}
+.tft-table th,.tft-table td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.tft-table th{font-size:12px;color:var(--ink2);font-weight:600;background:var(--soft)}
+.tft-table tr:last-child td{border-bottom:0}
+.tft-rank{font-weight:700;white-space:nowrap}
+.tft-set{font-size:13px;color:var(--ink2)}
+.tft-account{font-weight:700}
+.tft-person{display:block;font-size:12px;color:var(--ink2);font-weight:400}
+.tft-lp{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tft-lp .bar{width:72px}
+.tft-source{font-size:12px;color:var(--ink2)}
+.tft-table-wrap{overflow:auto}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px}
+.seg button,.chip,.lg{font:inherit;font-size:13.5px;border:0;background:transparent;color:var(--ink2);padding:6px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+select{font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+label.sl{font-size:13px;color:var(--ink2);display:inline-flex;gap:6px;align-items:center}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 순위표 */
+.group{overflow:hidden}
+.ghead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
+.ghead .p{font-size:16px;font-weight:700}
+.ghead .m{font-size:13px;color:var(--ink2)}
+.row{display:grid;grid-template-columns:30px minmax(150px,1.5fr) 150px minmax(130px,1fr) 150px 70px 86px 22px;gap:14px;align-items:center;width:100%;padding:13px 18px;border:0;border-top:1px solid var(--line);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+.group > .row:first-child,.ghead + .row{border-top:0}
+.row:hover{background:var(--soft)}
+.row::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--tc,var(--line))}
+.rk{font-family:var(--f-display);font-size:20px;color:var(--ink3);text-align:center}
+.who{min-width:0}
+.who .nm{font-weight:700;font-size:15.5px;display:flex;align-items:center;gap:7px;min-width:0}
+.who .nm span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .tg{font-size:12.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tier{display:flex;flex-direction:column;gap:5px}
+.tchip{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
+.tchip i{width:11px;height:11px;border-radius:3px;transform:rotate(45deg);background:var(--tc)}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar > div{height:100%;border-radius:3px}
+.row:hover .bar{background:var(--line)}
+.small{font-size:12.5px;color:var(--ink2)}
+.wl{display:flex;justify-content:space-between;font-size:13.5px}
+.wl b{font-weight:700}
+.form{display:flex;gap:3px;flex-wrap:wrap}
+.form span{width:18px;height:18px;border-radius:5px;font-size:10.5px;font-weight:700;color:#fff;display:grid;place-items:center}
+.form .w{background:var(--win)} .form .l{background:var(--loss)}
+.delta{font-weight:700;font-size:14px;text-align:right}
+.up{color:var(--good)} .down{color:var(--bad)} .flat{color:var(--ink3)}
+.chev{color:var(--ink3);transition:transform .15s}
+.row[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.colhead{display:grid;grid-template-columns:30px minmax(150px,1.5fr) 150px minmax(130px,1fr) 150px 70px 86px 22px;gap:14px;padding:0 18px;font-size:12px;color:var(--ink3);font-weight:600}
+.colhead span:nth-child(6){text-align:right}
+.detail{border-top:1px solid var(--line);padding:16px 18px 18px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr);gap:22px;background:var(--bg)}
+.detail h3{font-size:13px;margin:0 0 8px;color:var(--ink2);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:12px;color:var(--ink3);font-weight:600;text-align:right;padding:4px 6px}
+td{padding:6px;border-top:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+.tw{overflow-x:auto}
+.mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.mlist li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center}
+.mlist .res{width:20px;height:20px;border-radius:5px;font-size:11px;font-weight:700;color:#fff;display:grid;place-items:center}
+.mlist .q{color:var(--ink3);font-size:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;margin:0}
+.kv dt{color:var(--ink2)} .kv dd{margin:0;text-align:right;font-weight:600}
+a{color:var(--accent);font-weight:600}
+
+/* 차트 */
+.legend{display:flex;gap:6px;flex-wrap:wrap}
+.lg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px;color:var(--ink)}
+.lg[aria-pressed="false"]{color:var(--ink3);text-decoration:line-through}
+.lg[aria-pressed="false"] .dot{opacity:.25}
+.chartbox{position:relative}
+svg text{font-family:var(--f-body);font-size:11.5px;fill:var(--ink2)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12.5px;padding:7px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-12px;z-index:2;line-height:1.4}
+.tip b{font-weight:700}
+details summary{cursor:pointer;font-size:13.5px;color:var(--ink2);font-weight:600}
+
+/* 겹치는 챔피언 */
+.champs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cc h3{margin:0 0 10px;font-size:15.5px;font-weight:700}
+.cc .r{display:grid;grid-template-columns:minmax(0,1fr) 44px 74px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}
+.cc .r .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tagb{font-size:11px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:0 6px;margin-left:5px}
+
+/* 벌레 지수 */
+.bug{display:flex;flex-direction:column}
+.bug .b{display:grid;grid-template-columns:30px minmax(130px,1fr) minmax(120px,1.4fr) 64px 96px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.bug .b:first-child{border-top:0}
+.bug .sc{font-family:var(--f-display);font-size:24px;text-align:right;line-height:1}
+.bug .parts{grid-column:2 / -1;font-size:12.5px;color:var(--ink2);display:flex;gap:4px 14px;flex-wrap:wrap}
+.bug .bar{height:10px;border-radius:5px}
+.bug .bar > div{border-radius:5px;background:var(--ink)}
+.verdict{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+.verdict.v3{border-color:var(--bad);color:var(--bad)}
+.verdict.v0{border-color:var(--good);color:var(--good)}
+@media (max-width:700px){.bug .b{grid-template-columns:26px minmax(0,1fr) 56px 90px}.bug .b .bar{grid-column:2 / -1;grid-row:2}}
+
+/* 문파 */
+.sect{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.sect .sc-card{padding:16px 18px;display:flex;flex-direction:column;gap:4px;position:relative}
+.sect .role{font-family:var(--f-display);font-size:26px;line-height:1.1}
+.sect .pn{font-size:16px;font-weight:700}
+.rolechip{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;background:var(--ink);color:var(--card);margin-left:6px;white-space:nowrap}
+.sect-note{padding:13px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:4px}
+.sect-note.hot{border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+
+/* 비교 */
+.cmp td,.cmp th{text-align:center;padding:8px 6px}
+.cmp td:first-child,.cmp th:first-child{text-align:left;color:var(--ink2)}
+.cmp .best{font-weight:700}
+.cmp .best::after{content:" ◀";color:var(--accent);font-size:11px}
+
+.log{list-style:none;margin:0;padding:0;font-size:13.5px}
+.log li{padding:9px 0;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap}
+.log li:first-child{border-top:0}
+.log time{color:var(--ink3);min-width:92px}
+.empty{color:var(--ink2);font-size:14px}
+footer{font-size:12.5px;color:var(--ink3);line-height:1.7}
+
+@media (max-width:900px){
+  .colhead{display:none}
+  .row{grid-template-columns:26px minmax(0,1fr) auto 22px;row-gap:10px}
+  .row .rk{grid-row:1}
+  .row .who{grid-column:2}
+  .row .tier{grid-column:3;min-width:120px}
+  .row .chev{grid-column:4;grid-row:1}
+  .row .rec{grid-column:2 / 4}
+  .row .form{grid-column:2 / 3}
+  .row .delta{grid-column:3;text-align:right}
+  .row .spark{display:none}
+  .detail{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>친구들 게임 브리핑</h1>
+      <p class="sub" id="subtitle">롤체 랭크 · KR</p>
+    </div>
+    <div class="top-actions"><div><div class="stamp" id="stamp">마지막 수집 <b>12/10 19:29</b><br>전적 변화는 다음 수집 때 반영</div><div id="refresh-status" class="refresh-status" role="status" aria-live="polite"></div></div><button type="button" class="refresh-btn" id="refresh-all">↻ 전체 전적 갱신</button></div>
+  </header>
+
+  <div id="global-change" class="change big" role="alert" aria-live="assertive" aria-atomic="true" hidden=""></div>
+
+  <div class="game-switch">
+    <div class="seg" role="group" aria-label="게임 모드">
+      <button type="button" id="mode-rift" aria-pressed="false">협곡</button>
+      <button type="button" id="mode-tft" aria-pressed="true">롤체</button>
+    </div>
+  </div>
+
+  <div id="change" class="change" hidden=""><span class="lab">불러오는 중</span></div>
+
+  <section class="rift-only" aria-labelledby="h-hi" hidden="">
+    <h2 id="h-hi">하이라이트</h2>
+    <div class="tiles" id="tiles"><div class="tile"><span class="k">최고 티어</span><span class="n">과학학원장</span><span class="v"><b>에메랄드 4 12 LP</b></span></div><div class="tile"><span class="k">벌레 지수 1위</span><span class="n">95953928del</span><span class="v"><b>67점</b> · 바퀴벌레</span></div><div class="tile"><span class="k">성장 가능성 1위</span><span class="n">꼬u면너가정글해</span><span class="v">벌레 지수 <b>22점</b> · 나비</span></div><div class="tile"><span class="k">최고 승률</span><span class="n">꼬u면너가정글해</span><span class="v"><b>53.2%</b> · 79판</span></div><div class="tile"><span class="k">최다 판수</span><span class="n">난피하고넌맞고</span><span class="v"><b>1,169판</b> · 581승 588패</span></div><div class="tile"><span class="k">최근 폼 1위</span><span class="n">숟가락얹기장인</span><span class="v">최근 솔랭 10판 <b>8승 2패</b></span></div><div class="tile"><span class="k">7일 LP 상승 1위</span><span class="n">숟가락얹기장인</span><span class="v"><span class="up">▲ 89</span> LP · 12/3 이후</span></div><div class="tile"><span class="k">7일 LP 하락 1위</span><span class="n">95953928del</span><span class="v"><span class="down">▼ 89</span> LP · 12/1 이후</span></div><div class="tile"><span class="k">승급 임박</span><span class="n">난피하고넌맞고</span><span class="v">다음 단계까지 <b>23 LP</b></span></div><div class="tile"><span class="k">강등 주의</span><span class="n">도끼든깡패</span><span class="v">현재 <b>0 LP</b> · 골드 1</span></div><div class="tile"><span class="k">KDA 1위</span><span class="n">과학학원장</span><span class="v"><b>3.61</b> · 3.1 / 4.6 / 13.6</span></div><div class="tile"><span class="k">분당 CS 1위</span><span class="n">난피하고넌맞고</span><span class="v"><b>7.1</b> CS/분</span></div><div class="tile"><span class="k">연승 중</span><span class="n">경기도불짜장</span><span class="v">솔랭 <b>2연승</b></span></div><div class="tile"><span class="k">연패 중</span><span class="n">도끼든깡패</span><span class="v">솔랭 <b>5연패</b></span></div></div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-sect" id="sect-sec">
+    <div>
+      <h2 id="h-sect">문파</h2>
+      <p class="sub">서열은 사부, 사형, 사제 순. 각자 가장 높은 계정으로 실력 서열과 비교해요.</p>
+    </div>
+    <div class="sect" id="sect"><div class="card sc-card" style="box-shadow:inset 0 4px 0 #2aa7b8"><span class="role">사부</span><span class="pn">동현우</span><span class="tchip" style="--tc:#2aa7b8"><i></i>플래티넘 4 70 LP</span><span class="small">경기도불짜장 · 계정 2개</span><span class="small">서열 1위 · 실력 <b style="color:var(--ink)">2위</b> · 벌레 지수 최고 47점</span></div><div class="card sc-card" style="box-shadow:inset 0 4px 0 #2aa7b8"><span class="role">사형</span><span class="pn">이승훈</span><span class="tchip" style="--tc:#2aa7b8"><i></i>플래티넘 2 10 LP</span><span class="small">야무진구 · 계정 2개</span><span class="small">서열 2위 · 실력 <b style="color:var(--ink)">1위</b> · 벌레 지수 최고 29점</span></div><div class="card sc-card" style="box-shadow:inset 0 4px 0 #8c9aa8"><span class="role">사제</span><span class="pn">배수찬</span><span class="tchip" style="--tc:#8c9aa8"><i></i>실버 3 75 LP</span><span class="small">95953928del · 계정 1개</span><span class="small">서열 3위 · 실력 <b style="color:var(--ink)">3위</b> · 벌레 지수 최고 67점</span></div></div>
+    <div id="sect-note" class="sect-note hot"><span><b>하극상</b> · 사형 이승훈(플래티넘 2 10 LP)이 사부 동현우(플래티넘 4 70 LP)보다 140 LP 위예요.</span></div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-bug" hidden="">
+    <div>
+      <h2 id="h-bug">벌레 지수</h2>
+      <p class="sub">판을 많이 돌렸는데도 제자리일수록 높아요. 0~100점, 높을수록 벌레. 재미로 보는 지표예요.</p>
+    </div>
+    <div class="card bug" id="bug"><div class="b"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s1)"></span><span class="t">95953928del</span></span><span class="tg">배수찬 (사제) · 실버 3 75 LP · 843판</span></span><span class="bar" title="67점"><div style="width:67%"></div></span><span class="sc">67</span><span class="verdict v3" title="끈질기게 그 자리">바퀴벌레</span><span class="parts"><span><b style="color:var(--ink)">바퀴벌레</b> · 끈질기게 그 자리</span><span>판수 대비 승률 23/45</span><span>판수 대비 티어 22/25</span><span>최근 폼 8/15</span><span>7일 LP 14/15</span></span></div><div class="b"><span class="rk">2</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s8)"></span><span class="t">난피하고넌맞고</span></span><span class="tg">이수호 · 골드 4 77 LP · 1,169판</span></span><span class="bar" title="58점"><div style="width:58%"></div></span><span class="sc">58</span><span class="verdict v3" title="뛰긴 뛰는데 제자리">꼽등이</span><span class="parts"><span><b style="color:var(--ink)">꼽등이</b> · 뛰긴 뛰는데 제자리</span><span>판수 대비 승률 24/45</span><span>판수 대비 티어 23/25</span><span>최근 폼 7/15</span><span>7일 LP 4/15</span></span></div><div class="b"><span class="rk">3</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s3)"></span><span class="t">경기도불짜장</span></span><span class="tg">동현우 (사부) · 플래티넘 4 70 LP · 948판</span></span><span class="bar" title="47점"><div style="width:47%"></div></span><span class="sc">47</span><span class="verdict v2" title="말려서 안 움직임">공벌레</span><span class="parts"><span><b style="color:var(--ink)">공벌레</b> · 말려서 안 움직임</span><span>판수 대비 승률 23/45</span><span>판수 대비 티어 14/25</span><span>최근 폼 6/15</span><span>7일 LP 4/15</span></span></div><div class="b"><span class="rk">4</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s2)"></span><span class="t">도끼든깡패</span></span><span class="tg">동현우 (사부) · 골드 1 0 LP · 407판</span></span><span class="bar" title="41점"><div style="width:41%"></div></span><span class="sc">41</span><span class="verdict v1" title="열심히는 함">개미</span><span class="parts"><span><b style="color:var(--ink)">개미</b> · 열심히는 함</span><span>판수 대비 승률 13/45</span><span>판수 대비 티어 7/25</span><span>최근 폼 10/15</span><span>7일 LP 11/15</span></span></div><div class="b"><span class="rk">5</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s7)"></span><span class="t">과학학원장</span></span><span class="tg">박진성 · 에메랄드 4 12 LP · 425판</span></span><span class="bar" title="34점"><div style="width:34%"></div></span><span class="sc">34</span><span class="verdict v1" title="부지런히 올라가는 중">꿀벌</span><span class="parts"><span><b style="color:var(--ink)">꿀벌</b> · 부지런히 올라가는 중</span><span>판수 대비 승률 13/45</span><span>판수 대비 티어 5/25</span><span>최근 폼 8/15</span><span>7일 LP 8/15</span><span>(최근 솔랭 없음, LP 기록 없음 → 중간값)</span></span></div><div class="b"><span class="rk">6</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s6)"></span><span class="t">숟가락얹기장인</span></span><span class="tg">박진성 · 플래티넘 4 30 LP · 734판</span></span><span class="bar" title="33점"><div style="width:33%"></div></span><span class="sc">33</span><span class="verdict v1" title="부지런히 올라가는 중">꿀벌</span><span class="parts"><span><b style="color:var(--ink)">꿀벌</b> · 부지런히 올라가는 중</span><span>판수 대비 승률 18/45</span><span>판수 대비 티어 11/25</span><span>최근 폼 3/15</span><span>7일 LP 1/15</span></span></div><div class="b"><span class="rk">7</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s4)"></span><span class="t">야무진구</span></span><span class="tg">이승훈 (사형) · 플래티넘 2 10 LP · 262판</span></span><span class="bar" title="29점"><div style="width:29%"></div></span><span class="sc">29</span><span class="verdict v1" title="부지런히 올라가는 중">꿀벌</span><span class="parts"><span><b style="color:var(--ink)">꿀벌</b> · 부지런히 올라가는 중</span><span>판수 대비 승률 7/45</span><span>판수 대비 티어 4/25</span><span>최근 폼 12/15</span><span>7일 LP 6/15</span></span></div><div class="b"><span class="rk">8</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s5)"></span><span class="t">꼬u면너가정글해</span></span><span class="tg">이승훈 (사형) · 플래티넘 3 22 LP · 79판</span></span><span class="bar" title="22점"><div style="width:22%"></div></span><span class="sc">22</span><span class="verdict v0" title="날아오르는 중">나비</span><span class="parts"><span><b style="color:var(--ink)">나비</b> · 날아오르는 중</span><span>판수 대비 승률 5/45</span><span>판수 대비 티어 1/25</span><span>최근 폼 8/15</span><span>7일 LP 8/15</span><span>(LP 기록 없음 → 중간값)</span></span></div></div>
+    <details><summary>점수 계산 방식</summary>
+      <p class="small" style="margin:8px 0 0;line-height:1.7">등급: 65점 이상 바퀴벌레, 55점 이상 꼽등이, 45점 이상 공벌레, 35점 이상 개미, 25점 이상 꿀벌, 그 아래 나비.<br>판수 대비 승률 45점: 판수가 많을수록, 승률이 55%에서 멀어질수록 커져요. 판수 대비 티어 25점: 티어 점수 100점당 몇 판을 썼는지. 최근 폼 15점: 최근 솔랭 패배 비율. 7일 LP 15점: 최근 7일 LP가 떨어질수록 커져요. 최근 솔랭이나 LP 기록이 없으면 그 항목은 중간값(절반)으로 계산해요.</p>
+    </details>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-rank" hidden="">
+    <div class="sec-head">
+      <h2 id="h-rank">순위표</h2>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="보기 방식">
+          <button type="button" id="v-person" aria-pressed="true">사람별</button>
+          <button type="button" id="v-account" aria-pressed="false">계정별</button>
+        </div>
+        <label class="sl" for="sort">정렬
+          <select id="sort">
+            <option value="tier">티어</option>
+            <option value="wr">승률</option>
+            <option value="games">판수</option>
+            <option value="d7">7일 LP 변화</option>
+            <option value="kda">KDA</option>
+            <option value="form">최근 폼</option>
+            <option value="bug">벌레 지수</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="controls" id="pfilter" role="group" aria-label="사람 필터"><button type="button" class="chip" data-p="" aria-pressed="true">전체</button><button type="button" class="chip" data-p="배수찬" aria-pressed="false">배수찬</button><button type="button" class="chip" data-p="동현우" aria-pressed="false">동현우</button><button type="button" class="chip" data-p="이승훈" aria-pressed="false">이승훈</button><button type="button" class="chip" data-p="박진성" aria-pressed="false">박진성</button><button type="button" class="chip" data-p="이수호" aria-pressed="false">이수호</button></div>
+    <div class="colhead" aria-hidden="true"><span></span><span>계정</span><span>티어</span><span>시즌 전적</span><span>최근 솔랭</span><span>7일 LP</span><span>LP 흐름</span><span></span></div>
+    <div id="board" style="display:flex;flex-direction:column;gap:12px"><div class="card group"><div class="ghead"><span class="p">1. 박진성</span><span class="m">최고 에메랄드 4 12 LP · 계정 2개 · 합산 593승 566패 (51.2%)</span></div><button type="button" class="row" data-id="과학학원장#KR1" aria-expanded="false" style="--tc:#1fae6a"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s7)"></span><span class="t">과학학원장</span></span><span class="tg">#KR1</span></span><span class="tier"><span class="tchip"><i></i>에메랄드 4</span><div class="bar" title="12 LP"><div style="width:12%;background:#1fae6a"></div></div><span class="small">12 LP · 승급까지 88</span></span><span class="rec"><div class="wl"><span>220승 205패</span><b>51.8%</b></div><div class="bar"><div style="width:51.8%;background:var(--ink2)"></div></div></span><span class="form"><span class="small" style="width:auto;height:auto;color:var(--ink3);background:none;font-weight:400;font-size:12.5px">최근 솔랭 없음</span></span><span class="delta"><span class="flat">–</span></span><span class="small spark">기록 없음</span><span class="chev" aria-hidden="true">▸</span></button><button type="button" class="row" data-id="숟가락얹기장인#서폿차이" aria-expanded="false" style="--tc:#2aa7b8"><span class="rk">2</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s6)"></span><span class="t">숟가락얹기장인</span></span><span class="tg">#서폿차이</span></span><span class="tier"><span class="tchip"><i></i>플래티넘 4</span><div class="bar" title="30 LP"><div style="width:30%;background:#2aa7b8"></div></div><span class="small">30 LP · 승급까지 70</span></span><span class="rec"><div class="wl"><span>373승 361패</span><b>50.8%</b></div><div class="bar"><div style="width:50.8%;background:var(--ink2)"></div></div></span><span class="form"><span class="l" title="쓰레쉬 패">패</span><span class="w" title="아펠리오스 승">승</span><span class="l" title="아펠리오스 패">패</span><span class="w" title="진 승">승</span><span class="w" title="카이사 승">승</span><span class="w" title="아펠리오스 승">승</span><span class="w" title="아펠리오스 승">승</span><span class="w" title="아펠리오스 승">승</span></span><span class="delta"><span class="up">▲ 89</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,16.7 14.3,19.0 26.2,16.7 39.4,22.0 50.9,8.6 61.2,4.0 74.5,6.3 81.0,6.3" fill="none" stroke="var(--s6)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="6.3" r="3" fill="var(--s6)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button></div><div class="card group"><div class="ghead"><span class="p">2. 이승훈<span class="rolechip">사형</span></span><span class="m">최고 플래티넘 2 10 LP · 계정 2개 · 합산 181승 160패 (53.1%)</span></div><button type="button" class="row" data-id="야무진구#KR1" aria-expanded="false" style="--tc:#2aa7b8"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s4)"></span><span class="t">야무진구</span></span><span class="tg">#KR1</span></span><span class="tier"><span class="tchip"><i></i>플래티넘 2</span><div class="bar" title="10 LP"><div style="width:10%;background:#2aa7b8"></div></div><span class="small">10 LP · 승급까지 90</span></span><span class="rec"><div class="wl"><span>139승 123패</span><b>53.1%</b></div><div class="bar"><div style="width:53.1%;background:var(--ink2)"></div></div></span><span class="form"><span class="w" title="리 신 승">승</span><span class="l" title="나피리 패">패</span><span class="l" title="릴리아 패">패</span><span class="l" title="신 짜오 패">패</span><span class="l" title="나피리 패">패</span></span><span class="delta"><span class="up">▲ 16</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,21.6 22.7,22.0 38.6,4.0 61.0,8.5 62.8,17.5 77.0,17.9 81.0,17.9" fill="none" stroke="var(--s4)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="17.9" r="3" fill="var(--s4)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button><button type="button" class="row" data-id="꼬u면너가정글해#KR1" aria-expanded="false" style="--tc:#2aa7b8"><span class="rk">2</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s5)"></span><span class="t">꼬u면너가정글해</span></span><span class="tg">#KR1</span></span><span class="tier"><span class="tchip"><i></i>플래티넘 3</span><div class="bar" title="22 LP"><div style="width:22%;background:#2aa7b8"></div></div><span class="small">22 LP · 승급까지 78</span></span><span class="rec"><div class="wl"><span>42승 37패</span><b>53.2%</b></div><div class="bar"><div style="width:53.2%;background:var(--ink2)"></div></div></span><span class="form"><span class="w" title="사일러스 승">승</span><span class="l" title="트위스티드 페이트 패">패</span></span><span class="delta"><span class="flat">–</span></span><span class="small spark">기록 없음</span><span class="chev" aria-hidden="true">▸</span></button></div><div class="card group"><div class="ghead"><span class="p">3. 동현우<span class="rolechip">사부</span></span><span class="m">최고 플래티넘 4 70 LP · 계정 2개 · 합산 683승 672패 (50.4%)</span></div><button type="button" class="row" data-id="경기도불짜장#kr01" aria-expanded="false" style="--tc:#2aa7b8"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s3)"></span><span class="t">경기도불짜장</span></span><span class="tg">#kr01</span></span><span class="tier"><span class="tchip"><i></i>플래티넘 4</span><div class="bar" title="70 LP"><div style="width:70%;background:#2aa7b8"></div></div><span class="small">70 LP · 승급까지 30</span></span><span class="rec"><div class="wl"><span>473승 475패</span><b>49.9%</b></div><div class="bar"><div style="width:49.9%;background:var(--ink2)"></div></div></span><span class="form"><span class="w" title="나피리 승">승</span><span class="w" title="카이사 승">승</span><span class="l" title="아칼리 패">패</span><span class="l" title="다리우스 패">패</span><span class="l" title="노틸러스 패">패</span><span class="l" title="세트 패">패</span><span class="w" title="비에고 승">승</span><span class="w" title="아칼리 승">승</span></span><span class="delta"><span class="up">▲ 52</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,22.0 17.1,10.6 77.1,4.0 81.0,4.0" fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="4.0" r="3" fill="var(--s3)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button><button type="button" class="row" data-id="도끼든깡패#KR1" aria-expanded="false" style="--tc:#d9a520"><span class="rk">2</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s2)"></span><span class="t">도끼든깡패</span></span><span class="tg">#KR1</span></span><span class="tier"><span class="tchip"><i></i>골드 1</span><div class="bar" title="0 LP"><div style="width:2%;background:#d9a520"></div></div><span class="small">0 LP · 승급까지 100</span></span><span class="rec"><div class="wl"><span>210승 197패</span><b>51.6%</b></div><div class="bar"><div style="width:51.6%;background:var(--ink2)"></div></div></span><span class="form"><span class="l" title="야스오 패">패</span><span class="l" title="이즈리얼 패">패</span><span class="l" title="아칼리 패">패</span><span class="l" title="진 패">패</span><span class="l" title="요네 패">패</span><span class="w" title="나피리 승">승</span><span class="w" title="이즈리얼 승">승</span><span class="w" title="제이스 승">승</span></span><span class="delta"><span class="down">▼ 50</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,12.4 25.2,4.0 26.2,7.4 65.2,22.0 81.0,22.0" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="22.0" r="3" fill="var(--s2)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button></div><div class="card group"><div class="ghead"><span class="p">4. 이수호</span><span class="m">최고 골드 4 77 LP · 계정 1개 · 합산 581승 588패 (49.7%)</span></div><button type="button" class="row" data-id="난피하고넌맞고#hosu" aria-expanded="false" style="--tc:#d9a520"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s8)"></span><span class="t">난피하고넌맞고</span></span><span class="tg">#hosu</span></span><span class="tier"><span class="tchip"><i></i>골드 4</span><div class="bar" title="77 LP"><div style="width:77%;background:#d9a520"></div></div><span class="small">77 LP · 승급까지 23</span></span><span class="rec"><div class="wl"><span>581승 588패</span><b>49.7%</b></div><div class="bar"><div style="width:49.7%;background:var(--ink2)"></div></div></span><span class="form"><span class="l" title="진 패">패</span><span class="w" title="트위스티드 페이트 승">승</span><span class="l" title="카이사 패">패</span><span class="w" title="오리아나 승">승</span><span class="l" title="이즈리얼 패">패</span><span class="l" title="르블랑 패">패</span><span class="w" title="빅토르 승">승</span><span class="w" title="트위스티드 페이트 승">승</span></span><span class="delta"><span class="up">▲ 43</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,22.0 13.6,19.5 25.8,4.0 81.0,4.0" fill="none" stroke="var(--s8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="4.0" r="3" fill="var(--s8)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button></div><div class="card group"><div class="ghead"><span class="p">5. 배수찬<span class="rolechip">사제</span></span><span class="m">최고 실버 3 75 LP · 계정 1개 · 합산 419승 424패 (49.7%)</span></div><button type="button" class="row" data-id="95953928del#KR1" aria-expanded="false" style="--tc:#8c9aa8"><span class="rk">1</span><span class="who"><span class="nm"><span class="dot" style="background:var(--s1)"></span><span class="t">95953928del</span></span><span class="tg">#KR1</span></span><span class="tier"><span class="tchip"><i></i>실버 3</span><div class="bar" title="75 LP"><div style="width:75%;background:#8c9aa8"></div></div><span class="small">75 LP · 승급까지 25</span></span><span class="rec"><div class="wl"><span>419승 424패</span><b>49.7%</b></div><div class="bar"><div style="width:49.7%;background:var(--ink2)"></div></div></span><span class="form"><span class="l" title="리 신 패">패</span><span class="l" title="나피리 패">패</span><span class="l" title="오공 패">패</span><span class="l" title="바이 패">패</span><span class="w" title="자르반 4세 승">승</span><span class="l" title="리 신 패">패</span><span class="w" title="나피리 승">승</span><span class="w" title="리 신 승">승</span></span><span class="delta"><span class="down">▼ 89</span></span><svg class="spark" width="86" height="26" aria-hidden="true"><polyline points="3.0,4.0 14.2,8.0 36.3,16.4 39.4,22.0 50.9,20.8 60.3,13.9 60.9,15.8 75.0,16.0 81.0,16.0" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline><circle cx="81.0" cy="16.0" r="3" fill="var(--s1)"></circle></svg><span class="chev" aria-hidden="true">▸</span></button></div></div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-chart" hidden="">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-chart">LP 추이</h2>
+        <p class="sub" id="chart-sub">각 계정의 첫 기록 대비 LP 변화. LP 기록이 없는 꼬u면너가정글해, 과학학원장은(는) 변화량에서 빠져요.</p>
+      </div>
+      <div class="seg" role="group" aria-label="차트 기준">
+        <button type="button" id="m-delta" aria-pressed="true">변화량</button>
+        <button type="button" id="m-abs" aria-pressed="false">티어 위치</button>
+      </div>
+    </div>
+    <div class="card pad" style="display:flex;flex-direction:column;gap:12px">
+      <div class="legend" id="legend" role="group" aria-label="표시할 계정"><button type="button" class="lg" data-id="95953928del#KR1" aria-pressed="true"><span class="dot" style="background:var(--s1)"></span>95953928del</button><button type="button" class="lg" data-id="도끼든깡패#KR1" aria-pressed="true"><span class="dot" style="background:var(--s2)"></span>도끼든깡패</button><button type="button" class="lg" data-id="경기도불짜장#kr01" aria-pressed="true"><span class="dot" style="background:var(--s3)"></span>경기도불짜장</button><button type="button" class="lg" data-id="야무진구#KR1" aria-pressed="true"><span class="dot" style="background:var(--s4)"></span>야무진구</button><button type="button" class="lg" data-id="꼬u면너가정글해#KR1" aria-pressed="true"><span class="dot" style="background:var(--s5)"></span>꼬u면너가정글해</button><button type="button" class="lg" data-id="숟가락얹기장인#서폿차이" aria-pressed="true"><span class="dot" style="background:var(--s6)"></span>숟가락얹기장인</button><button type="button" class="lg" data-id="과학학원장#KR1" aria-pressed="true"><span class="dot" style="background:var(--s7)"></span>과학학원장</button><button type="button" class="lg" data-id="난피하고넌맞고#hosu" aria-pressed="true"><span class="dot" style="background:var(--s8)"></span>난피하고넌맞고</button></div>
+      <div class="chartbox" id="chartbox"><svg id="chart" width="100%" height="340" role="img" aria-label="계정별 LP 추이 선 차트" viewBox="0 0 320 340"><line x1="52" x2="302" y1="310.0" y2="310.0" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"></line><text x="44" y="314" text-anchor="end">-300 LP</text><line x1="52" x2="302" y1="250.8" y2="250.8" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"></line><text x="44" y="254.8" text-anchor="end">-200 LP</text><line x1="52" x2="302" y1="191.6" y2="191.6" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"></line><text x="44" y="195.6" text-anchor="end">-100 LP</text><line x1="52" x2="302" y1="132.4" y2="132.4" stroke="var(--line)" stroke-width="1.6"></line><text x="44" y="136.4" text-anchor="end" style="fill:var(--ink);font-weight:600">0 LP</text><line x1="52" x2="302" y1="73.2" y2="73.2" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"></line><text x="44" y="77.2" text-anchor="end">+100 LP</text><line x1="52" x2="302" y1="14.0" y2="14.0" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"></line><text x="44" y="18" text-anchor="end">+200 LP</text><line x1="53.0" x2="53.0" y1="310" y2="315" stroke="var(--line)"></line><text x="53.0" y="329" text-anchor="middle">11/30</text><line x1="145.1" x2="145.1" y1="310" y2="315" stroke="var(--line)"></line><text x="145.1" y="329" text-anchor="middle">12/4</text><line x1="237.2" x2="237.2" y1="310" y2="315" stroke="var(--line)"></line><text x="237.2" y="329" text-anchor="middle">12/8</text><polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="52.0,132.4 88.0,158.4 158.7,213.5 168.7,250.2 205.7,242.5 235.6,196.9 237.5,209.4 282.7,211.1 302.0,211.1"></polyline><polyline fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="210.3,132.4 236.4,106.4 237.5,117.0 283.5,162.0 302.0,162.0"></polyline><polyline fill="none" stroke="var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="254.6,132.4 263.2,112.9 299.6,101.6 302.0,101.6"></polyline><polyline fill="none" stroke="var(--s4)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="124.8,132.4 169.6,133.6 205.6,86.2 256.5,98.1 260.6,121.7 292.9,122.9 302.0,122.9"></polyline><polyline fill="none" stroke="var(--s6)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="52.0,132.4 88.1,144.2 126.3,132.4 168.7,159.6 205.7,91.6 238.6,67.9 281.1,79.7 302.0,79.7"></polyline><polyline fill="none" stroke="var(--s8)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="147.7,132.4 168.7,128.8 192.8,106.9 302.0,106.9"></polyline><circle cx="52.0" cy="132.4" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="88.0" cy="158.4" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="158.7" cy="213.5" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="168.7" cy="250.2" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="205.7" cy="242.5" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="235.6" cy="196.9" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="237.5" cy="209.4" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="282.7" cy="211.1" r="4" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="211.1" r="5" fill="var(--s1)" stroke="var(--card)" stroke-width="2"></circle><circle cx="210.3" cy="132.4" r="4" fill="var(--s2)" stroke="var(--card)" stroke-width="2"></circle><circle cx="236.4" cy="106.4" r="4" fill="var(--s2)" stroke="var(--card)" stroke-width="2"></circle><circle cx="237.5" cy="117.0" r="4" fill="var(--s2)" stroke="var(--card)" stroke-width="2"></circle><circle cx="283.5" cy="162.0" r="4" fill="var(--s2)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="162.0" r="5" fill="var(--s2)" stroke="var(--card)" stroke-width="2"></circle><circle cx="254.6" cy="132.4" r="4" fill="var(--s3)" stroke="var(--card)" stroke-width="2"></circle><circle cx="263.2" cy="112.9" r="4" fill="var(--s3)" stroke="var(--card)" stroke-width="2"></circle><circle cx="299.6" cy="101.6" r="4" fill="var(--s3)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="101.6" r="5" fill="var(--s3)" stroke="var(--card)" stroke-width="2"></circle><circle cx="124.8" cy="132.4" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="169.6" cy="133.6" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="205.6" cy="86.2" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="256.5" cy="98.1" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="260.6" cy="121.7" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="292.9" cy="122.9" r="4" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="122.9" r="5" fill="var(--s4)" stroke="var(--card)" stroke-width="2"></circle><circle cx="52.0" cy="132.4" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="88.1" cy="144.2" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="126.3" cy="132.4" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="168.7" cy="159.6" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="205.7" cy="91.6" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="238.6" cy="67.9" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="281.1" cy="79.7" r="4" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="79.7" r="5" fill="var(--s6)" stroke="var(--card)" stroke-width="2"></circle><circle cx="147.7" cy="132.4" r="4" fill="var(--s8)" stroke="var(--card)" stroke-width="2"></circle><circle cx="168.7" cy="128.8" r="4" fill="var(--s8)" stroke="var(--card)" stroke-width="2"></circle><circle cx="192.8" cy="106.9" r="4" fill="var(--s8)" stroke="var(--card)" stroke-width="2"></circle><circle cx="302.0" cy="106.9" r="5" fill="var(--s8)" stroke="var(--card)" stroke-width="2"></circle><circle id="hl" r="8" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"></circle></svg><div class="tip" id="tip" hidden=""></div></div>
+      <details><summary>표로 보기</summary><div class="tw" id="charttable" style="margin-top:10px"><table><thead><tr><th>계정</th><th>시각</th><th>티어</th><th>첫 기록 대비</th></tr></thead><tbody><tr><td>95953928del</td><td>11/29 22:59</td><td>실버 1 · 8 LP</td><td>0</td></tr><tr><td>95953928del</td><td>12/1 12:31</td><td>실버 2 · 64 LP</td><td>-44</td></tr><tr><td>95953928del</td><td>12/4 14:07</td><td>실버 3 · 71 LP</td><td>-137</td></tr><tr><td>95953928del</td><td>12/5 00:35</td><td>실버 3 · 9 LP</td><td>-199</td></tr><tr><td>95953928del</td><td>12/6 15:07</td><td>실버 3 · 22 LP</td><td>-186</td></tr><tr><td>95953928del</td><td>12/7 22:17</td><td>실버 3 · 99 LP</td><td>-109</td></tr><tr><td>95953928del</td><td>12/8 00:19</td><td>실버 3 · 78 LP</td><td>-130</td></tr><tr><td>95953928del</td><td>12/9 23:24</td><td>실버 3 · 75 LP</td><td>-133</td></tr><tr><td>95953928del</td><td>12/10 19:29 (지금)</td><td>실버 3 · 75 LP</td><td>-133</td></tr><tr><td>도끼든깡패</td><td>12/6 19:54</td><td>골드 1 · 50 LP</td><td>0</td></tr><tr><td>도끼든깡패</td><td>12/7 23:08</td><td>골드 1 · 94 LP</td><td>+44</td></tr><tr><td>도끼든깡패</td><td>12/8 00:20</td><td>골드 1 · 76 LP</td><td>+26</td></tr><tr><td>도끼든깡패</td><td>12/10 00:11</td><td>골드 1 · 0 LP</td><td>-50</td></tr><tr><td>도끼든깡패</td><td>12/10 19:29 (지금)</td><td>골드 1 · 0 LP</td><td>-50</td></tr><tr><td>경기도불짜장</td><td>12/8 18:07</td><td>플래티넘 4 · 18 LP</td><td>0</td></tr><tr><td>경기도불짜장</td><td>12/9 03:01</td><td>플래티넘 4 · 51 LP</td><td>+33</td></tr><tr><td>경기도불짜장</td><td>12/10 17:01</td><td>플래티넘 4 · 70 LP</td><td>+52</td></tr><tr><td>경기도불짜장</td><td>12/10 19:29 (지금)</td><td>플래티넘 4 · 70 LP</td><td>+52</td></tr><tr><td>야무진구</td><td>12/3 02:49</td><td>플래티넘 3 · 94 LP</td><td>0</td></tr><tr><td>야무진구</td><td>12/5 01:33</td><td>플래티넘 3 · 92 LP</td><td>-2</td></tr><tr><td>야무진구</td><td>12/6 15:00</td><td>플래티넘 2 · 72 LP</td><td>+78</td></tr><tr><td>야무진구</td><td>12/8 20:04</td><td>플래티넘 2 · 52 LP</td><td>+58</td></tr><tr><td>야무진구</td><td>12/9 00:20</td><td>플래티넘 2 · 12 LP</td><td>+18</td></tr><tr><td>야무진구</td><td>12/10 09:59</td><td>플래티넘 2 · 10 LP</td><td>+16</td></tr><tr><td>야무진구</td><td>12/10 19:29 (지금)</td><td>플래티넘 2 · 10 LP</td><td>+16</td></tr><tr><td>꼬u면너가정글해</td><td>12/10 19:29 (지금)</td><td>플래티넘 3 · 22 LP</td><td>0</td></tr><tr><td>숟가락얹기장인</td><td>11/29 23:00</td><td>골드 1 · 41 LP</td><td>0</td></tr><tr><td>숟가락얹기장인</td><td>12/1 12:38</td><td>골드 1 · 21 LP</td><td>-20</td></tr><tr><td>숟가락얹기장인</td><td>12/3 04:22</td><td>골드 1 · 41 LP</td><td>0</td></tr><tr><td>숟가락얹기장인</td><td>12/5 00:35</td><td>골드 2 · 95 LP</td><td>-46</td></tr><tr><td>숟가락얹기장인</td><td>12/6 15:07</td><td>플래티넘 4 · 10 LP</td><td>+69</td></tr><tr><td>숟가락얹기장인</td><td>12/8 01:28</td><td>플래티넘 4 · 50 LP</td><td>+109</td></tr><tr><td>숟가락얹기장인</td><td>12/9 21:46</td><td>플래티넘 4 · 30 LP</td><td>+89</td></tr><tr><td>숟가락얹기장인</td><td>12/10 19:29 (지금)</td><td>플래티넘 4 · 30 LP</td><td>+89</td></tr><tr><td>과학학원장</td><td>12/10 19:29 (지금)</td><td>에메랄드 4 · 12 LP</td><td>0</td></tr><tr><td>난피하고넌맞고</td><td>12/4 02:42</td><td>골드 4 · 34 LP</td><td>0</td></tr><tr><td>난피하고넌맞고</td><td>12/5 00:35</td><td>골드 4 · 40 LP</td><td>+6</td></tr><tr><td>난피하고넌맞고</td><td>12/6 01:44</td><td>골드 4 · 77 LP</td><td>+43</td></tr><tr><td>난피하고넌맞고</td><td>12/10 19:29 (지금)</td><td>골드 4 · 77 LP</td><td>+43</td></tr></tbody></table></div></details>
+    </div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-cmp" hidden="">
+    <div class="sec-head">
+      <h2 id="h-cmp">맞대결 비교</h2>
+      <div class="controls">
+        <label class="sl" for="cmpA">왼쪽 <select id="cmpA"><option value="95953928del#KR1">95953928del (배수찬)</option><option value="도끼든깡패#KR1">도끼든깡패 (동현우)</option><option value="경기도불짜장#kr01">경기도불짜장 (동현우)</option><option value="야무진구#KR1">야무진구 (이승훈)</option><option value="꼬u면너가정글해#KR1">꼬u면너가정글해 (이승훈)</option><option value="숟가락얹기장인#서폿차이">숟가락얹기장인 (박진성)</option><option value="과학학원장#KR1">과학학원장 (박진성)</option><option value="난피하고넌맞고#hosu">난피하고넌맞고 (이수호)</option></select></label>
+        <label class="sl" for="cmpB">오른쪽 <select id="cmpB"><option value="95953928del#KR1">95953928del (배수찬)</option><option value="도끼든깡패#KR1">도끼든깡패 (동현우)</option><option value="경기도불짜장#kr01">경기도불짜장 (동현우)</option><option value="야무진구#KR1">야무진구 (이승훈)</option><option value="꼬u면너가정글해#KR1">꼬u면너가정글해 (이승훈)</option><option value="숟가락얹기장인#서폿차이">숟가락얹기장인 (박진성)</option><option value="과학학원장#KR1">과학학원장 (박진성)</option><option value="난피하고넌맞고#hosu">난피하고넌맞고 (이수호)</option></select></label>
+      </div>
+    </div>
+    <div class="card pad tw" id="cmp"><table class="cmp"><thead><tr><th></th><th><span class="dot" style="display:inline-block;background:var(--s7)"></span> 과학학원장</th><th><span class="dot" style="display:inline-block;background:var(--s4)"></span> 야무진구</th></tr></thead><tbody><tr><td>티어</td><td class="best">에메랄드 4 12 LP</td><td>플래티넘 2 10 LP</td></tr><tr><td>시즌 승률</td><td>51.8% (220승 205패)</td><td class="best">53.1% (139승 123패)</td></tr><tr><td>판수</td><td class="best">425판</td><td>262판</td></tr><tr><td>7일 LP 변화</td><td>기록 없음</td><td>+16 LP</td></tr><tr><td>최근 솔랭</td><td>없음</td><td>1승 4패</td></tr><tr><td>평균 KDA</td><td class="best">3.61</td><td>3.01</td></tr><tr><td>분당 CS</td><td>2.3</td><td class="best">5.9</td></tr><tr><td>주 챔피언</td><td>룰루 55%, 자크 69%, 세라핀 46%</td><td>리 신 58%, 나피리 53%, 신 짜오 66%</td></tr><tr><td>벌레 지수 (낮을수록 좋음)</td><td>34점 · 꿀벌</td><td class="best">29점 · 꿀벌</td></tr><tr><td>승급까지</td><td class="best">88 LP</td><td>90 LP</td></tr></tbody></table></div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-ch" hidden="">
+    <div>
+      <h2 id="h-ch">같은 챔피언, 다른 손</h2>
+      <p class="sub">두 계정 이상이 5판 넘게 잡은 챔피언. 랭크 전체(솔랭+자랭) 기준.</p>
+    </div>
+    <div class="champs" id="champs"><div class="card pad cc"><h3>이즈리얼 <span class="small" style="font-weight:400">· 4개 계정 · 310판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s2);margin-right:6px"></span>도끼든깡패<span class="tagb">최고</span></span><span class="small" style="text-align:right">47판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">62%</b><span class="bar"><div style="width:62%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s8);margin-right:6px"></span>난피하고넌맞고</span><span class="small" style="text-align:right">172판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">55%</b><span class="bar"><div style="width:55%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s6);margin-right:6px"></span>숟가락얹기장인</span><span class="small" style="text-align:right">47판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">55%</b><span class="bar"><div style="width:55%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s3);margin-right:6px"></span>경기도불짜장</span><span class="small" style="text-align:right">44판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">34%</b><span class="bar"><div style="width:34%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>자크 <span class="small" style="font-weight:400">· 4개 계정 · 280판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s3);margin-right:6px"></span>경기도불짜장<span class="tagb">최고</span></span><span class="small" style="text-align:right">113판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">72%</b><span class="bar"><div style="width:72%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s7);margin-right:6px"></span>과학학원장</span><span class="small" style="text-align:right">84판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">69%</b><span class="bar"><div style="width:69%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s6);margin-right:6px"></span>숟가락얹기장인</span><span class="small" style="text-align:right">78판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">67%</b><span class="bar"><div style="width:67%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s5);margin-right:6px"></span>꼬u면너가정글해</span><span class="small" style="text-align:right">5판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">60%</b><span class="bar"><div style="width:60%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>케이틀린 <span class="small" style="font-weight:400">· 3개 계정 · 240판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s2);margin-right:6px"></span>도끼든깡패<span class="tagb">최고</span></span><span class="small" style="text-align:right">20판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">55%</b><span class="bar"><div style="width:55%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s8);margin-right:6px"></span>난피하고넌맞고</span><span class="small" style="text-align:right">76판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">53%</b><span class="bar"><div style="width:53%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s6);margin-right:6px"></span>숟가락얹기장인</span><span class="small" style="text-align:right">144판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">49%</b><span class="bar"><div style="width:49%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>비에고 <span class="small" style="font-weight:400">· 3개 계정 · 88판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s3);margin-right:6px"></span>경기도불짜장<span class="tagb">최고</span></span><span class="small" style="text-align:right">50판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">54%</b><span class="bar"><div style="width:54%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s4);margin-right:6px"></span>야무진구</span><span class="small" style="text-align:right">29판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">52%</b><span class="bar"><div style="width:52%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s5);margin-right:6px"></span>꼬u면너가정글해</span><span class="small" style="text-align:right">9판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">44%</b><span class="bar"><div style="width:44%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>아칼리 <span class="small" style="font-weight:400">· 2개 계정 · 266판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s3);margin-right:6px"></span>경기도불짜장<span class="tagb">최고</span></span><span class="small" style="text-align:right">169판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">51%</b><span class="bar"><div style="width:51%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s1);margin-right:6px"></span>95953928del</span><span class="small" style="text-align:right">97판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">51%</b><span class="bar"><div style="width:51%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>룰루 <span class="small" style="font-weight:400">· 2개 계정 · 231판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s7);margin-right:6px"></span>과학학원장<span class="tagb">최고</span></span><span class="small" style="text-align:right">194판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">55%</b><span class="bar"><div style="width:55%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s6);margin-right:6px"></span>숟가락얹기장인</span><span class="small" style="text-align:right">37판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">49%</b><span class="bar"><div style="width:49%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>카이사 <span class="small" style="font-weight:400">· 2개 계정 · 101판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s8);margin-right:6px"></span>난피하고넌맞고<span class="tagb">최고</span></span><span class="small" style="text-align:right">60판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">48%</b><span class="bar"><div style="width:48%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s2);margin-right:6px"></span>도끼든깡패</span><span class="small" style="text-align:right">41판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">44%</b><span class="bar"><div style="width:44%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>리 신 <span class="small" style="font-weight:400">· 2개 계정 · 93판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s4);margin-right:6px"></span>야무진구<span class="tagb">최고</span></span><span class="small" style="text-align:right">74판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">58%</b><span class="bar"><div style="width:58%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s5);margin-right:6px"></span>꼬u면너가정글해</span><span class="small" style="text-align:right">19판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">47%</b><span class="bar"><div style="width:47%;background:var(--ink2)"></div></span></span></div></div><div class="card pad cc"><h3>바이 <span class="small" style="font-weight:400">· 2개 계정 · 77판</span></h3><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s5);margin-right:6px"></span>꼬u면너가정글해<span class="tagb">최고</span></span><span class="small" style="text-align:right">8판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">75%</b><span class="bar"><div style="width:75%;background:var(--ink2)"></div></span></span></div><div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:var(--s1);margin-right:6px"></span>95953928del</span><span class="small" style="text-align:right">69판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">57%</b><span class="bar"><div style="width:57%;background:var(--ink2)"></div></span></span></div></div></div>
+  </section>
+
+  <section class="rift-only" aria-labelledby="h-log" hidden="">
+    <h2 id="h-log">변화 기록</h2>
+    <div class="card pad" id="logbox"><p class="empty" style="margin:0">아직 기록된 변화가 없어요. 누군가 솔랭을 돌리면 다음 확인 때 여기에 쌓여요.</p></div>
+  </section>
+
+  <footer class="rift-only" id="foot" hidden="">출처 op.gg. 티어·승패는 솔로랭크, 챔피언 통계와 KDA·분당 CS는 랭크 전체(솔랭+자랭) 기준. op.gg에서 전적 갱신이 눌리지 않은 계정은 실제보다 늦게 반영될 수 있어요.<br>7일 LP는 op.gg의 LP 기록 중 7일 전에 가장 가까운 지점과 지금을 비교한 값이에요.</footer>
+
+  <section id="tft-mode" aria-labelledby="h-tft">
+    <div>
+      <h2 id="h-tft">롤체 랭크 브리핑</h2>
+  <p class="sub">같은 Riot ID의 현재 TFT 랭크와 이전 세트 마지막 티어를 나눠 보여줘요.</p>
+    </div>
+    <div id="tft-change" class="change" hidden=""><span class="lab">롤체 데이터를 불러오는 중</span></div>
+    <div class="tiles" id="tft-tiles"><div class="tile"><span class="k">현재 랭크 계정</span><span class="n">0 / 8</span><span class="v">현재 세트 기준</span></div><div class="tile"><span class="k">이전 세트 기록 중 최고</span><span class="n">에메랄드 IV · 10 LP</span><span class="v">과학학원장 · 세트 16</span></div><div class="tile"><span class="k">현재 세트</span><span class="n">세트 19</span><span class="v">마지막 확인 12/11 12:15</span></div></div>
+    <div class="card tft-table-wrap">
+      <table class="tft-table">
+        <thead><tr><th>순위</th><th>계정</th><th>TFT 티어</th><th>LP</th><th>세트</th><th>상태</th></tr></thead>
+        <tbody id="tft-board"><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s7);margin-right:6px"></span>과학학원장</span><span class="tft-person">#KR1 · 박진성</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 16 · 에메랄드 IV · 10 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EA%B3%BC%ED%95%99%ED%95%99%EC%9B%90%EC%9E%A5-KR1" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s1);margin-right:6px"></span>95953928del</span><span class="tft-person">#KR1 · 배수찬</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 17 · 에메랄드 IV · 0 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/95953928del-KR1" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s6);margin-right:6px"></span>숟가락얹기장인</span><span class="tft-person">#서폿차이 · 박진성</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 16 · 플래티넘 III · 0 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EC%88%9F%EA%B0%80%EB%9D%BD%EC%96%B9%EA%B8%B0%EC%9E%A5%EC%9D%B8-%EC%84%9C%ED%8F%BF%EC%B0%A8%EC%9D%B4" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s5);margin-right:6px"></span>꼬u면너가정글해</span><span class="tft-person">#KR1 · 이승훈</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 16 · 골드 III · 0 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EA%BC%ACu%EB%A9%B4%EB%84%88%EA%B0%80%EC%A0%95%EA%B8%80%ED%95%B4-KR1" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s8);margin-right:6px"></span>난피하고넌맞고</span><span class="tft-person">#hosu · 이수호</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 16 · 실버 II · 24 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EB%82%9C%ED%94%BC%ED%95%98%EA%B3%A0%EB%84%8C%EB%A7%9E%EA%B3%A0-hosu" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s2);margin-right:6px"></span>도끼든깡패</span><span class="tft-person">#KR1 · 동현우</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 17 · 브론즈 I · 7 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EB%8F%84%EB%81%BC%EB%93%A0%EA%B9%A1%ED%8C%A8-KR1" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s3);margin-right:6px"></span>경기도불짜장</span><span class="tft-person">#kr01 · 동현우</span></td><td class="tft-rank"><span class="tchip">언랭크</span><span class="tft-person">최근 기록 · 세트 16 · 브론즈 II · 70 LP</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EA%B2%BD%EA%B8%B0%EB%8F%84%EB%B6%88%EC%A7%9C%EC%9E%A5-kr01" target="_blank" rel="noopener">OP.GG</a></span></td></tr><tr><td>–</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:var(--s4);margin-right:6px"></span>야무진구</span><span class="tft-person">#KR1 · 이승훈</span></td><td class="tft-rank"><span class="tchip">언랭크</span></td><td>–</td><td class="tft-set">세트 19</td><td>현재 언랭크<span class="tft-person"><a href="https://op.gg/tft/summoners/kr/%EC%95%BC%EB%AC%B4%EC%A7%84%EA%B5%AC-KR1" target="_blank" rel="noopener">OP.GG</a></span></td></tr></tbody>
+      </table>
+    </div>
+    <p class="tft-source" id="tft-stamp">출처 OP.GG · 확인 시각 12/11 12:15 · 현재 TFT 랭크 티어만 비교합니다.</p>
+    <section aria-labelledby="h-tft-log">
+      <h2 id="h-tft-log">롤체 랭크 변화 기록</h2>
+      <div class="card pad" id="tft-log"><p class="empty" style="margin:0">아직 롤체 랭크 변화 기록이 없어요.</p></div>
+    </section>
+  </section>
+</div>
+
+<script>
+(function(){
+const TIER_KO={IRON:"아이언",BRONZE:"브론즈",SILVER:"실버",GOLD:"골드",PLATINUM:"플래티넘",EMERALD:"에메랄드",DIAMOND:"다이아몬드",MASTER:"마스터",GRANDMASTER:"그랜드마스터",CHALLENGER:"챌린저"};
+const TIER_ORDER=Object.keys(TIER_KO);
+const TIER_COLOR={IRON:"#6b6460",BRONZE:"#a8693d",SILVER:"#8c9aa8",GOLD:"#d9a520",PLATINUM:"#2aa7b8",EMERALD:"#1fae6a",DIAMOND:"#6c7cf0",MASTER:"#b455d8",GRANDMASTER:"#e0483f",CHALLENGER:"#f0b84a"};
+const QUEUE={SOLORANKED:"솔랭",FLEXRANKED:"자랭",NORMAL:"일반",ARAM:"칼바람"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
+const fmtD=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
+const sgn=n=>n>0?"+"+n:String(n);
+function scoreLabel(s){ if(s>=2800) return "마스터 "+(s-2800)+" LP"; const ti=Math.floor(s/400), r=s-ti*400, div=4-Math.min(3,Math.floor(r/100)); return TIER_KO[TIER_ORDER[ti]]+" "+div; }
+function scoreFull(s){ if(s>=2800) return scoreLabel(s); const ti=Math.floor(s/400), r=s-ti*400, d=Math.min(3,Math.floor(r/100)); return TIER_KO[TIER_ORDER[ti]]+" "+(4-d)+" · "+(r-d*100)+" LP"; }
+function deltaHtml(n){ if(n==null) return '<span class="flat">–</span>'; if(n>0) return '<span class="up">▲ '+n+'</span>'; if(n<0) return '<span class="down">▼ '+Math.abs(n)+'</span>'; return '<span class="flat">0</span>'; }
+
+let ROLE={}; const roleChip=p=>ROLE[p]?'<span class="rolechip">'+esc(ROLE[p])+'</span>':''; let D, A=[], TD=null, TFTERR=null, state={view:"person",sort:"tier",person:null,open:new Set(),mode:"delta",hidden:new Set(),game:"rift"};
+try{const s=JSON.parse(localStorage.getItem("rift-brief")||"{}"); if(s.view) state.view=s.view; if(s.sort) state.sort=s.sort; if(s.mode) state.mode=s.mode; if(s.game) state.game=s.game;}catch(e){}
+const save=()=>{try{localStorage.setItem("rift-brief",JSON.stringify({view:state.view,sort:state.sort,mode:state.mode,game:state.game}))}catch(e){}};
+
+function setGame(game){
+  state.game=game;
+  $("mode-rift").setAttribute("aria-pressed",game==="rift");
+  $("mode-tft").setAttribute("aria-pressed",game==="tft");
+  document.querySelectorAll(".rift-only").forEach(el=>el.hidden=game!=="rift");
+  $("tft-mode").hidden=game!=="tft";
+  $("subtitle").textContent=game==="rift"?"협곡 솔로랭크 · KR":"롤체 랭크 · KR";
+  if(game==="tft") $("stamp").innerHTML="롤체 마지막 수집 <b>"+(TD&&TD.checkedAt?fmt(TD.checkedAt):"미확인")+"</b>";
+  else if(D) $("stamp").innerHTML="협곡 마지막 수집 <b>"+fmt(D.checkedAt)+"</b>";
+  save();
+}
+$("mode-rift").onclick=()=>setGame("rift"); $("mode-tft").onclick=()=>setGame("tft");
+setGame(state.game);
+
+// 서버리스 함수가 GitHub Actions에 두 게임 전체 재조회를 요청한다.
+$("refresh-all").onclick=refreshAll;
+async function refreshAll(){
+  const btn=$("refresh-all"), status=$("refresh-status");
+  btn.disabled=true; btn.textContent="갱신 요청 중…"; status.textContent="협곡과 롤체 전적을 모두 조회하고 있어요.";
+  try{
+    const before=await Promise.all(["data.json","tft-data.json"].map(async f=>{try{return (await (await fetch(f+"?v="+Date.now(),{cache:"no-store"})).json()).checkedAt}catch(_){return null}}));
+    const res=await fetch("/.netlify/functions/refresh",{method:"POST",headers:{"content-type":"application/json"},body:"{}"});
+    const body=await res.json().catch(()=>({})); if(!res.ok) throw new Error(body.error||"갱신 요청에 실패했어요.");
+    btn.textContent="조회 진행 중…"; status.textContent="수집을 시작했어요. 두 게임 데이터를 반영하는 중입니다.";
+    const started=Date.now(); let finished=false;
+    while(Date.now()-started<180000){
+      await new Promise(r=>setTimeout(r,10000));
+      const checks=await Promise.all(["data.json","tft-data.json"].map(async f=>{try{const r=await fetch(f+"?v="+Date.now(),{cache:"no-store"});return r.json()}catch(_){return null}}));
+      if(checks.every((d,i)=>d&&d.checkedAt&&d.checkedAt!==before[i])){finished=true;break}
+    }
+    if(finished){status.textContent="협곡·롤체 전적 갱신 완료! 화면을 반영합니다.";btn.textContent="갱신 완료 ✓";setTimeout(()=>location.reload(),900)}
+    else{status.textContent="요청은 전달됐어요. 수집이 끝나면 자동 반영됩니다.";btn.textContent="요청 완료 ✓"}
+  }catch(e){status.textContent=e.message||"갱신 중 오류가 발생했어요.";btn.textContent="다시 갱신"}
+  finally{setTimeout(()=>{btn.disabled=false;if(btn.textContent==="갱신 완료 ✓"||btn.textContent==="요청 완료 ✓")btn.textContent="↻ 전체 전적 갱신"},3500)}
+}
+
+fetch("data.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error(r.status); return r.json()}).then(init).catch(e=>{
+  $("change").innerHTML='<span class="lab">데이터를 불러오지 못했어요</span><span>페이지를 새로고침해 보세요. ('+esc(e.message)+')</span>';
+});
+fetch("tft-data.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw new Error(r.status); return r.json()}).then(data=>{TD=data; renderTft(); renderGlobalChange();}).catch(e=>{TFTERR=e.message; renderTft(); renderGlobalChange();});
+
+function init(data){
+  D=data; const now=new Date(D.checkedAt).getTime();
+  A=D.accounts.map((a,i)=>{
+    const x=Object.assign({},a); x.i=i; x.color="var(--s"+(i%8+1)+")";
+    x.games=(a.wins||0)+(a.losses||0); x.wr=x.games?a.wins/x.games*100:null;
+    x.score=a.rank?a.rank.score:null;
+    x.solo=(a.matches||[]).filter(m=>m.q==="SOLORANKED");
+    x.formW=x.solo.filter(m=>m.r==="WIN").length;
+    x.formWr=x.solo.length>=3?x.formW/x.solo.length*100:null;
+    x.streak=0; x.streakType=null;
+    if(x.solo.length){x.streakType=x.solo[0].r; for(const m of x.solo){ if(m.r===x.streakType) x.streak++; else break; }}
+    const hist=(a.lp||[]).map(p=>({t:new Date(p.t).getTime(),score:p.score})).sort((p,q)=>p.t-q.t);
+    x.series=hist.slice(); if(x.score!=null) x.series.push({t:now,score:x.score,now:true});
+    x.d7=null;
+    if(hist.length&&x.score!=null){ const cut=now-7*864e5; let base=hist[0]; for(const p of hist){ if(p.t<=cut) base=p; } x.d7=x.score-base.score; x.d7from=base.t; }
+    x.toNext=a.rank&&a.rank.div?100-a.rank.lp:null;
+    x.kda=a.all?a.all.kda:null; x.csm=a.all?a.all.csm:null;
+    x.bug=null;
+    if(x.score!=null&&x.games>0){
+      const cl=v=>Math.max(0,Math.min(1,v));
+      const grind=cl(Math.log10(x.games)/3), b1=45*grind*cl((55-x.wr)/10);
+      const b2=25*cl(x.games/Math.max(100,x.score));
+      const b3=15*(x.solo.length?1-x.formW/x.solo.length:.5);
+      const b4=15*(x.d7!=null?cl((100-x.d7)/200):.5);
+      x.bugParts=[b1,b2,b3,b4].map(v=>Math.round(v)); x.bug=x.bugParts.reduce((s,v)=>s+v,0);
+      x.bugNote=[x.solo.length?null:"최근 솔랭 없음",x.d7!=null?null:"LP 기록 없음"].filter(Boolean);
+    }
+    return x;
+  });
+  const people=[...new Set(A.map(a=>a.person).filter(Boolean))];
+  if(state.game==="rift") $("subtitle").textContent="협곡 솔로랭크 · KR · "+people.length+"명 · 계정 "+A.length+"개";
+  $("stamp").innerHTML="마지막 수집 <b>"+fmt(D.checkedAt)+"</b><br>전적 변화는 다음 수집 때 반영";
+  ROLE={}; (D.sect||[]).forEach(s=>ROLE[s.person]=s.role); renderChange(); renderGlobalChange(); renderTiles(); renderSect(); renderBug(); renderFilter(people); bindControls(); renderBoard(); renderLegend(); renderChart(); renderCompareInit(); renderChamps(); renderLog();
+  $("foot").innerHTML="출처 op.gg. 티어·승패는 솔로랭크, 챔피언 통계와 KDA·분당 CS는 랭크 전체(솔랭+자랭) 기준. op.gg에서 전적 갱신이 눌리지 않은 계정은 실제보다 늦게 반영될 수 있어요.<br>7일 LP는 op.gg의 LP 기록 중 7일 전에 가장 가까운 지점과 지금을 비교한 값이에요.";
+  let rt; window.addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(renderChart,120)});
+}
+
+function evLine(ev){
+  const a=A.find(x=>x.id===ev.id), nm=a?a.name:ev.id;
+  const ds=(ev.to.score!=null&&ev.from.score!=null)?ev.to.score-ev.from.score:null;
+  const dw=ev.to.wins-ev.from.wins, dl=ev.to.losses-ev.from.losses;
+  return '<b>'+esc(nm)+'</b> '+esc(ev.from.rankText||"?")+' → <b>'+esc(ev.to.rankText||"?")+'</b> '+(ds!=null?deltaHtml(ds)+' LP':'')+' <span class="small">('+(dw?dw+'승 ':'')+(dl?dl+'패':'')+(!dw&&!dl?'전적 동일':'')+')</span>';
+}
+const FRESH_MS=3*3600e3; let FRESH={};
+function evKind(ev){ const f=ev.from.score,t=ev.to.score; if(f==null||t==null||f===t) return ["전적 변동","flat"]; const lab=v=>v>=2800?"M":scoreLabel(v); if(lab(f)!==lab(t)) return t>f?["승급","up"]:["강등","down"]; return t>f?["LP 상승","up"]:["LP 하락","down"]; }
+function renderChange(){
+  const now=new Date(D.checkedAt).getTime();
+  const fresh=(D.events||[]).filter(e=>now-new Date(e.t).getTime()<=FRESH_MS);
+  FRESH={}; fresh.slice().reverse().forEach(e=>FRESH[e.id]=evKind(e));
+}
+function countUp(el){
+  el.querySelectorAll(".bd[data-n]").forEach(n=>{ const v=+n.dataset.n; if(!v) return; const t0=performance.now()+400, dur=1100;
+    const tick=t=>{ const p=Math.max(0,Math.min(1,(t-t0)/dur)), c=Math.round(Math.abs(v)*(1-Math.pow(1-p,3))); n.textContent=(v>0?"▲ ":"▼ ")+c; if(p<1) requestAnimationFrame(tick); };
+    n.textContent=(v>0?"▲ ":"▼ ")+"0"; requestAnimationFrame(tick); });
+}
+function confetti(){
+  const c=$("confetti"); if(!c) return; const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1; c.width=r.width*dpr; c.height=r.height*dpr;
+  const g=c.getContext("2d"); g.scale(dpr,dpr); const col=["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#6a4ce2"];
+  const P=Array.from({length:110},(_,i)=>({x:r.width*Math.random(),y:-20-Math.random()*r.height*.6,vx:(Math.random()-.5)*2.4,vy:2+Math.random()*3.5,w:5+Math.random()*6,h:8+Math.random()*8,a:Math.random()*6.3,va:(Math.random()-.5)*.3,c:col[i%col.length]}));
+  const t0=performance.now();
+  (function step(t){ g.clearRect(0,0,r.width,r.height); const life=(t-t0)/3200; if(life>=1) return;
+    P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va; g.save(); g.globalAlpha=Math.min(1,(1-life)*2); g.translate(p.x,p.y); g.rotate(p.a); g.fillStyle=p.c; g.fillRect(-p.w/2,-p.h/2,p.w,p.h); g.restore();});
+    requestAnimationFrame(step); })(t0);
+}
+
+function renderGlobalChange(){
+  const box=$("global-change"), rows=[];
+  const collect=(mode,data,accounts)=>{
+    if(!data) return;
+    for(const id of data.changedLastCheck||[]){
+      const ev=(data.events||[]).find(x=>x.id===id);
+      const account=(accounts||[]).find(x=>x.id===id);
+      const from=ev&&ev.from||{}, to=ev&&ev.to||{};
+      const fromText=(from.set?"세트 "+from.set+" · ":"")+(from.rankText||"기존 기록");
+      const toText=(to.set?"세트 "+to.set+" · ":"")+(to.rankText||(account&&account.rankText)||"새 기록");
+      const delta=from.score!=null&&to.score!=null?to.score-from.score:null;
+      const trend=delta==null?"flat":delta>0?"up":delta<0?"down":"flat";
+      const kind=mode==="협곡"&&delta!=null?(delta>0?"LP 상승":delta<0?"LP 하락":"전적 변동"):"랭크 변동";
+      const person=account&&account.person?" · "+account.person:"";
+      let extras="";
+      if(mode==="협곡"&&from.wins!=null&&to.wins!=null){
+        const wins=to.wins-from.wins, losses=to.losses-from.losses;
+        extras=(wins||losses)?" · "+(wins?"+"+wins+"승 ":"")+(losses?"+"+losses+"패":""):"";
+      }
+      rows.push({mode,id,person,fromText,toText,delta,trend,kind,time:ev&&ev.t||data.checkedAt,extras});
+    }
+  };
+  collect("협곡",D,D&&D.accounts);
+  collect("롤체",TD,TD&&TD.accounts);
+  if(!rows.length){box.hidden=true;box.innerHTML="";return;}
+  box.hidden=false;
+  box.className="change big"+(rows.some(x=>x.trend==="down")&&!rows.some(x=>x.trend==="up")?" shake":"");
+  box.innerHTML='<canvas id="global-confetti" aria-hidden="true"></canvas><div class="bighead"><span class="siren">전적 변동 '+rows.length+'건</span><span class="small">협곡·롤체 통합 알림</span></div>'
+    +rows.map((x,i)=>'<div class="bigev" style="--i:'+i+'"><span class="kind '+x.trend+'">'+x.mode+'</span><span class="bn">'+esc(x.id.split("#")[0])+' <span class="small">'+esc(x.person)+'</span></span><span class="bd '+x.trend+'">'+(x.delta==null?"!":x.delta>0?"▲ "+x.delta:x.delta<0?"▼ "+Math.abs(x.delta):"0")+'</span><span></span><span class="bt">'+esc(x.fromText)+' → <b>'+esc(x.toText)+'</b>'+x.extras+' · '+(x.time?fmt(x.time):"방금 확인")+'</span></div>').join("");
+  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!calm){countUp(box);if(rows.some(x=>x.trend==="up"))globalConfetti();}
+}
+function globalConfetti(){
+  const c=$("global-confetti"); if(!c)return;
+  const r=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;
+  const g=c.getContext("2d");g.scale(dpr,dpr);const colors=["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#6a4ce2"];
+  const particles=Array.from({length:80},(_,i)=>({x:r.width*Math.random(),y:-15-Math.random()*100,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,w:5+Math.random()*5,h:7+Math.random()*7,a:Math.random()*6,va:(Math.random()-.5)*.2,color:colors[i%colors.length]}));
+  const start=performance.now();(function frame(t){g.clearRect(0,0,r.width,r.height);const life=(t-start)/2600;if(life>=1)return;particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;g.save();g.globalAlpha=Math.min(1,(1-life)*2);g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.color;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore();});requestAnimationFrame(frame);})(start);
+}
+
+function best(list,fn,dir){ let b=null,bv=null; for(const a of list){ const v=fn(a); if(v==null||isNaN(v)) continue; if(b==null||(dir>0?v>bv:v<bv)){b=a;bv=v;} } return b; }
+function renderTiles(){
+  const R=A.filter(a=>a.score!=null), T=[];
+  const add=(k,a,v)=>{ if(a) T.push('<div class="tile"><span class="k">'+k+'</span><span class="n">'+esc(a.name)+'</span><span class="v">'+v(a)+'</span></div>'); };
+  add("최고 티어",best(R,a=>a.score,1),a=>'<b>'+esc(a.rankText)+'</b>');
+  add("벌레 지수 1위",best(R,a=>a.bug,1),a=>'<b>'+a.bug+'점</b> · '+verdict(a.bug)[0]);
+  add("성장 가능성 1위",best(R,a=>a.bug,-1),a=>'벌레 지수 <b>'+a.bug+'점</b> · '+verdict(a.bug)[0]);
+  add("최고 승률",best(R.filter(a=>a.games>=30),a=>a.wr,1),a=>'<b>'+a.wr.toFixed(1)+'%</b> · '+a.games.toLocaleString()+'판');
+  add("최다 판수",best(R,a=>a.games,1),a=>'<b>'+a.games.toLocaleString()+'판</b> · '+a.wins+'승 '+a.losses+'패');
+  add("최근 폼 1위",best(R,a=>a.formWr==null?null:a.formWr*100+a.solo.length,1),a=>'최근 솔랭 '+a.solo.length+'판 <b>'+a.formW+'승 '+(a.solo.length-a.formW)+'패</b>');
+  const up=best(R,a=>a.d7,1); if(up&&up.d7>0) add("7일 LP 상승 1위",up,a=>deltaHtml(a.d7)+' LP · '+fmtD(a.d7from)+' 이후');
+  const dn=best(R,a=>a.d7,-1); if(dn&&dn.d7<0) add("7일 LP 하락 1위",dn,a=>deltaHtml(a.d7)+' LP · '+fmtD(a.d7from)+' 이후');
+  add("승급 임박",best(R,a=>a.toNext,-1),a=>'다음 단계까지 <b>'+a.toNext+' LP</b>');
+  add("강등 주의",best(R.filter(a=>a.rank.div),a=>a.rank.lp,-1),a=>'현재 <b>'+a.rank.lp+' LP</b> · '+esc(a.rank.tierKo+" "+a.rank.div));
+  add("KDA 1위",best(R,a=>a.kda,1),a=>'<b>'+a.kda.toFixed(2)+'</b> · '+a.all.k+' / '+a.all.d+' / '+a.all.a);
+  add("분당 CS 1위",best(R,a=>a.csm,1),a=>'<b>'+a.csm+'</b> CS/분');
+  const ws=best(R.filter(a=>a.streakType==="WIN"&&a.streak>=2),a=>a.streak,1); add("연승 중",ws,a=>'솔랭 <b>'+a.streak+'연승</b>');
+  const ls=best(R.filter(a=>a.streakType==="LOSE"&&a.streak>=2),a=>a.streak,1); add("연패 중",ls,a=>'솔랭 <b>'+a.streak+'연패</b>');
+  $("tiles").innerHTML=T.join("");
+}
+
+function renderSect(){
+  const S=(D.sect||[]).map((s,i)=>{const acc=A.filter(a=>a.person===s.person&&a.score!=null).sort((a,b)=>b.score-a.score); return {role:s.role,person:s.person,order:i,main:acc[0],n:acc.length,bug:acc.length?Math.max(...acc.map(a=>a.bug||0)):null};}).filter(s=>s.main);
+  if(!S.length) return; $("sect-sec").hidden=false;
+  const bySkill=S.slice().sort((a,b)=>b.main.score-a.main.score);
+  $("sect").innerHTML=S.map(s=>{const sk=bySkill.indexOf(s)+1, tc=TIER_COLOR[s.main.rank.tier]; return '<div class="card sc-card" style="box-shadow:inset 0 4px 0 '+tc+'"><span class="role">'+esc(s.role)+'</span><span class="pn">'+esc(s.person)+'</span>'
+    +'<span class="tchip" style="--tc:'+tc+'"><i></i>'+esc(s.main.rankText)+'</span><span class="small">'+esc(s.main.name)+' · 계정 '+s.n+'개</span>'
+    +'<span class="small">서열 '+(s.order+1)+'위 · 실력 <b style="color:var(--ink)">'+sk+'위</b> · 벌레 지수 최고 '+s.bug+'점</span></div>';}).join("");
+  const up=[]; for(let i=0;i<S.length;i++) for(let j=i+1;j<S.length;j++) if(S[j].main.score>S[i].main.score) up.push('<span><b>하극상</b> · '+esc(S[j].role)+' '+esc(S[j].person)+'('+esc(S[j].main.rankText)+')이 '+esc(S[i].role)+' '+esc(S[i].person)+'('+esc(S[i].main.rankText)+')보다 '+(S[j].main.score-S[i].main.score)+' LP 위예요.</span>');
+  $("sect-note").className="sect-note"+(up.length?" hot":"");
+  $("sect-note").innerHTML=up.length?up.join(""):'<span><b>서열 유지</b> · 문파 서열과 실력 서열이 같아요.</span>';
+}
+const BUGS=[[65,"바퀴벌레",3,"끈질기게 그 자리"],[55,"꼽등이",3,"뛰긴 뛰는데 제자리"],[45,"공벌레",2,"말려서 안 움직임"],[35,"개미",1,"열심히는 함"],[25,"꿀벌",1,"부지런히 올라가는 중"],[0,"나비",0,"날아오르는 중"]];
+function verdict(n){ const b=BUGS.find(x=>n>=x[0]); return [b[1],b[2],b[3]]; }
+function renderBug(){
+  const L=A.filter(a=>a.bug!=null).sort((a,b)=>b.bug-a.bug);
+  $("bug").innerHTML=L.map((a,i)=>{const v=verdict(a.bug), p=a.bugParts; return '<div class="b"><span class="rk">'+(i+1)+'</span>'
+    +'<span class="who"><span class="nm"><span class="dot" style="background:'+a.color+'"></span><span class="t">'+esc(a.name)+'</span></span><span class="tg">'+esc(a.person||"")+(ROLE[a.person]?' ('+esc(ROLE[a.person])+')':'')+' · '+esc(a.rankText)+' · '+a.games.toLocaleString()+'판</span></span>'
+    +'<span class="bar" title="'+a.bug+'점"><div style="width:'+a.bug+'%"></div></span><span class="sc">'+a.bug+'</span><span class="verdict v'+v[1]+'" title="'+v[2]+'">'+v[0]+'</span>'
+    +'<span class="parts"><span><b style="color:var(--ink)">'+v[0]+'</b> · '+v[2]+'</span><span>판수 대비 승률 '+p[0]+'/45</span><span>판수 대비 티어 '+p[1]+'/25</span><span>최근 폼 '+p[2]+'/15</span><span>7일 LP '+p[3]+'/15</span>'+(a.bugNote.length?'<span>('+a.bugNote.join(", ")+' → 중간값)</span>':'')+'</span></div>';}).join("");
+}
+function renderFilter(people){
+  const mk=(p,l)=>'<button type="button" class="chip" data-p="'+esc(p)+'" aria-pressed="'+((state.person||"")===p)+'">'+esc(l)+'</button>';
+  $("pfilter").innerHTML=mk("","전체")+people.map(p=>mk(p,p)).join("");
+  $("pfilter").onclick=e=>{const b=e.target.closest("button"); if(!b) return; state.person=b.dataset.p||null; renderFilter(people); renderBoard();};
+}
+function bindControls(){
+  $("sort").value=state.sort;
+  const setView=v=>{state.view=v; $("v-person").setAttribute("aria-pressed",v==="person"); $("v-account").setAttribute("aria-pressed",v==="account"); save(); renderBoard();};
+  $("v-person").onclick=()=>setView("person"); $("v-account").onclick=()=>setView("account");
+  $("v-person").setAttribute("aria-pressed",state.view==="person"); $("v-account").setAttribute("aria-pressed",state.view==="account");
+  $("sort").onchange=e=>{state.sort=e.target.value; save(); renderBoard();};
+  const setMode=m=>{state.mode=m; $("m-delta").setAttribute("aria-pressed",m==="delta"); $("m-abs").setAttribute("aria-pressed",m==="abs"); save(); renderChart();};
+  $("m-delta").onclick=()=>setMode("delta"); $("m-abs").onclick=()=>setMode("abs");
+  $("m-delta").setAttribute("aria-pressed",state.mode==="delta"); $("m-abs").setAttribute("aria-pressed",state.mode==="abs");
+  $("board").addEventListener("click",e=>{const r=e.target.closest(".row"); if(!r) return; const id=r.dataset.id; state.open.has(id)?state.open.delete(id):state.open.add(id); renderBoard();});
+}
+const METRIC={bug:a=>a.bug,tier:a=>a.score,wr:a=>a.wr,games:a=>a.games,d7:a=>a.d7,kda:a=>a.kda,form:a=>a.formWr};
+function sorted(list){ const f=METRIC[state.sort]; return list.slice().sort((a,b)=>{const x=f(a),y=f(b); if(x==null&&y==null) return (b.score||0)-(a.score||0); if(x==null) return 1; if(y==null) return -1; return y-x || (b.score||0)-(a.score||0);}); }
+
+function spark(a){
+  const s=a.series; if(s.length<2) return '<span class="small spark">기록 없음</span>';
+  const w=86,h=26,xs=s.map(p=>p.t),ys=s.map(p=>p.score),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const X=t=>3+(x1===x0?0:(t-x0)/(x1-x0))*(w-8), Y=v=>h-4-(y1===y0?.5:(v-y0)/(y1-y0))*(h-8);
+  const pts=s.map(p=>X(p.t).toFixed(1)+","+Y(p.score).toFixed(1)).join(" "), e=s[s.length-1];
+  return '<svg class="spark" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+a.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(e.t).toFixed(1)+'" cy="'+Y(e.score).toFixed(1)+'" r="3" fill="'+a.color+'"/></svg>';
+}
+function rowHtml(a,n){
+  const tc=a.rank?TIER_COLOR[a.rank.tier]:"var(--line)", open=state.open.has(a.id);
+  const tier=a.rank?'<span class="tchip"><i></i>'+esc(a.rank.tierKo+(a.rank.div?" "+a.rank.div:""))+'</span><div class="bar" title="'+a.rank.lp+' LP"><div style="width:'+Math.max(2,Math.min(100,a.rank.lp))+'%;background:'+tc+'"></div></div><span class="small">'+a.rank.lp+' LP'+(a.toNext!=null?' · 승급까지 '+a.toNext:'')+'</span>':'<span class="small">랭크 없음</span>';
+  const rec=a.games?'<div class="wl"><span>'+a.wins+'승 '+a.losses+'패</span><b>'+a.wr.toFixed(1)+'%</b></div><div class="bar"><div style="width:'+a.wr.toFixed(1)+'%;background:var(--ink2)"></div></div>':'<span class="small">전적 없음</span>';
+  const form=a.solo.length?a.solo.slice(0,8).map(m=>m.r==="WIN"?'<span class="w" title="'+esc(m.c)+' 승">승</span>':'<span class="l" title="'+esc(m.c)+' 패">패</span>').join(""):'<span class="small" style="width:auto;height:auto;color:var(--ink3);background:none;font-weight:400;font-size:12.5px">최근 솔랭 없음</span>';
+  let h='<button type="button" class="row'+(FRESH[a.id]?' fresh':'')+'" data-id="'+esc(a.id)+'" aria-expanded="'+open+'" style="--tc:'+tc+'">'
+    +'<span class="rk">'+n+'</span>'
+    +'<span class="who"><span class="nm"><span class="dot" style="background:'+a.color+'"></span><span class="t">'+esc(a.name)+'</span>'+(FRESH[a.id]?'<span class="newtag">'+FRESH[a.id][0]+'</span>':'')+'</span><span class="tg">#'+esc(a.tag)+(state.view==="account"&&a.person?' · '+esc(a.person)+(ROLE[a.person]?' ('+esc(ROLE[a.person])+')':''):'')+(a.error?' · 조회 실패':'')+'</span></span>'
+    +'<span class="tier">'+tier+'</span><span class="rec">'+rec+'</span><span class="form">'+form+'</span>'
+    +'<span class="delta">'+deltaHtml(a.d7)+'</span>'+spark(a)+'<span class="chev" aria-hidden="true">▸</span></button>';
+  if(open) h+=detailHtml(a);
+  return h;
+}
+function detailHtml(a){
+  const ch=(a.champs||[]).map(c=>'<tr><td>'+esc(c.name)+'</td><td>'+c.play+'</td><td>'+c.wr+'%</td><td>'+(c.kda!=null?Number(c.kda).toFixed(2):"–")+'</td><td>'+(c.csm!=null?c.csm:"–")+'</td></tr>').join("");
+  const ms=(a.matches||[]).map(m=>'<li><span class="res" style="background:'+(m.r==="WIN"?"var(--win)":"var(--loss)")+'">'+(m.r==="WIN"?"승":"패")+'</span><span>'+esc(m.c)+' <span class="q">'+esc(QUEUE[m.q]||"기타")+' · '+fmt(m.t)+'</span></span><span>'+m.k+' / '+m.d+' / '+m.a+'</span></li>').join("");
+  const est=a.toNext!=null?Math.ceil(a.toNext/20):null;
+  return '<div class="detail">'
+    +'<div><h3>챔피언 (랭크 전체)</h3><div class="tw"><table><thead><tr><th>챔피언</th><th>판</th><th>승률</th><th>KDA</th><th>CS/분</th></tr></thead><tbody>'+(ch||'<tr><td colspan="5">기록 없음</td></tr>')+'</tbody></table></div></div>'
+    +'<div><h3>최근 경기</h3>'+(ms?'<ul class="mlist">'+ms+'</ul>':'<p class="empty">최근 경기가 없어요.</p>')+'</div>'
+    +'<div><h3>요약</h3><dl class="kv">'
+    +(a.toNext!=null?'<dt>승급까지</dt><dd>'+a.toNext+' LP</dd><dt>필요 승수</dt><dd>약 '+est+'승 <span class="small">(1승 20 LP 가정)</span></dd>':'')
+    +(a.kda!=null?'<dt>평균 KDA</dt><dd>'+a.kda.toFixed(2)+'</dd>':'')+(a.csm!=null?'<dt>분당 CS</dt><dd>'+a.csm+'</dd>':'')
+    +(a.streak>=2?'<dt>흐름</dt><dd>'+a.streak+(a.streakType==="WIN"?"연승":"연패")+'</dd>':'')
+    +(a.updatedAt?'<dt>op.gg 갱신</dt><dd>'+fmt(a.updatedAt)+'</dd>':'')
+    +'</dl><p style="margin:12px 0 0"><a href="'+esc(a.url)+'" target="_blank" rel="noopener">op.gg에서 보기</a></p></div></div>';
+}
+function renderBoard(){
+  let list=A.filter(a=>!state.person||a.person===state.person), h="";
+  if(state.view==="account"){
+    h='<div class="card group">'+sorted(list).map((a,i)=>rowHtml(a,i+1)).join("")+'</div>';
+  } else {
+    const f=METRIC[state.sort], groups={};
+    list.forEach(a=>{const k=a.person||a.name; (groups[k]=groups[k]||[]).push(a);});
+    const gs=Object.keys(groups).map(k=>{const acc=sorted(groups[k]); const top=acc.reduce((m,a)=>{const v=f(a); return v!=null&&(m==null||v>m)?v:m;},null); return {k,acc,top,bestScore:Math.max(...acc.map(a=>a.score||0))};});
+    gs.sort((a,b)=>{ if(a.top==null&&b.top==null) return b.bestScore-a.bestScore; if(a.top==null) return 1; if(b.top==null) return -1; return b.top-a.top||b.bestScore-a.bestScore;});
+    h=gs.map((g,gi)=>{
+      const w=g.acc.reduce((s,a)=>s+a.wins,0), l=g.acc.reduce((s,a)=>s+a.losses,0), main=g.acc.slice().sort((a,b)=>(b.score||0)-(a.score||0))[0];
+      return '<div class="card group"><div class="ghead"><span class="p">'+(gi+1)+'. '+esc(g.k)+roleChip(g.k)+'</span><span class="m">최고 '+esc(main.rankText||"–")+' · 계정 '+g.acc.length+'개 · 합산 '+w+'승 '+l+'패 ('+(w+l?(w/(w+l)*100).toFixed(1):"0")+'%)</span></div>'
+        +g.acc.map((a,i)=>rowHtml(a,i+1)).join("")+'</div>';
+    }).join("");
+  }
+  $("board").innerHTML=h||'<p class="empty">표시할 계정이 없어요.</p>';
+}
+
+/* ---------- LP 차트 ---------- */
+function renderLegend(){
+  $("legend").innerHTML=A.map(a=>'<button type="button" class="lg" data-id="'+esc(a.id)+'" aria-pressed="'+(!state.hidden.has(a.id))+'"><span class="dot" style="background:'+a.color+'"></span>'+esc(a.name)+'</button>').join("");
+  $("legend").onclick=e=>{const b=e.target.closest("button"); if(!b) return; const id=b.dataset.id; state.hidden.has(id)?state.hidden.delete(id):state.hidden.add(id); renderLegend(); renderChart();};
+}
+let pts=[];
+function renderChart(){
+  const svg=$("chart"), W=Math.max(320,$("chartbox").clientWidth), H=340, m={l:state.mode==="abs"?84:52,r:18,t:14,b:30};
+  const delta=state.mode==="delta";
+  const S=A.filter(a=>!state.hidden.has(a.id)&&a.series.length>=(delta?2:1)).map(a=>({a,p:a.series.map(p=>({t:p.t,score:p.score,v:delta?p.score-a.series[0].score:p.score}))}));
+  const skipped=A.filter(a=>a.series.length<2).map(a=>a.name);
+  $("chart-sub").textContent=(delta?"각 계정의 첫 기록 대비 LP 변화.":"티어 단계 위에서의 실제 위치. 눈금은 각 단계의 0 LP 지점.")+(skipped.length?" LP 기록이 없는 "+skipped.join(", ")+(delta?"은(는) 변화량에서 빠져요.":"은(는) 현재 지점만 표시돼요."):"");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H); pts=[];
+  if(!S.length){ svg.innerHTML='<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle">표시할 계정을 범례에서 켜 주세요</text>'; return; }
+  const all=S.flatMap(s=>s.p), now=new Date(D.checkedAt).getTime();
+  let t0=Math.min(...all.map(p=>p.t)), t1=now; if(t1-t0<864e5) t0=t1-864e5;
+  let v0=Math.min(...all.map(p=>p.v)), v1=Math.max(...all.map(p=>p.v));
+  const step=delta?((v1-v0)>300?100:50):100;
+  v0=Math.floor((v0-(delta?10:1))/step)*step; v1=Math.ceil((v1+(delta?10:1))/step)*step; if(v1===v0) v1=v0+step;
+  const X=t=>m.l+(t-t0)/(t1-t0)*(W-m.l-m.r), Y=v=>m.t+(1-(v-v0)/(v1-v0))*(H-m.t-m.b);
+  let g="";
+  for(let v=v0;v<=v1+.1;v+=step){
+    const y=Y(v).toFixed(1), strong=delta?v===0:(v%400===0);
+    g+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="'+(strong?1.6:1)+'"'+(strong?'':' stroke-dasharray="2 4"')+'/>';
+    g+='<text x="'+(m.l-8)+'" y="'+(+y+4)+'" text-anchor="end"'+(strong?' style="fill:var(--ink);font-weight:600"':'')+'>'+(delta?sgn(v)+" LP":scoreLabel(v))+'</text>';
+  }
+  const d0=new Date(t0); d0.setHours(0,0,0,0); const days=Math.ceil((t1-t0)/864e5), every=Math.max(1,Math.ceil(days/Math.max(2,Math.floor((W-m.l-m.r)/64))));
+  for(let d=d0.getTime()+864e5,i=0;d<=t1;d+=864e5,i++){ if(i%every) continue; const x=X(d).toFixed(1); g+='<line x1="'+x+'" x2="'+x+'" y1="'+(H-m.b)+'" y2="'+(H-m.b+5)+'" stroke="var(--line)"/><text x="'+x+'" y="'+(H-m.b+19)+'" text-anchor="middle">'+fmtD(d)+'</text>'; }
+  S.forEach(s=>{
+    if(s.p.length>1) g+='<polyline fill="none" stroke="'+s.a.color+'" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="'+s.p.map(p=>X(p.t).toFixed(1)+","+Y(p.v).toFixed(1)).join(" ")+'"/>';
+  });
+  S.forEach(s=>{ s.p.forEach((p,i)=>{ const x=X(p.t),y=Y(p.v), last=i===s.p.length-1; g+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(last?5:4)+'" fill="'+s.a.color+'" stroke="var(--card)" stroke-width="2"/>'; pts.push({x,y,p,a:s.a}); }); });
+  g+='<circle id="hl" r="8" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>';
+  svg.innerHTML=g;
+  // 표
+  $("charttable").innerHTML='<table><thead><tr><th>계정</th><th>시각</th><th>티어</th><th>첫 기록 대비</th></tr></thead><tbody>'+A.filter(a=>a.series.length).map(a=>a.series.map(p=>'<tr><td>'+esc(a.name)+'</td><td>'+fmt(p.t)+(p.now?' (지금)':'')+'</td><td>'+scoreFull(p.score)+'</td><td>'+sgn(p.score-a.series[0].score)+'</td></tr>').join("")).join("")+'</tbody></table>';
+}
+(function hover(){
+  const box=$("chartbox"), tip=$("tip");
+  const hide=()=>{tip.hidden=true; const h=document.getElementById("hl"); if(h) h.setAttribute("visibility","hidden");};
+  box.addEventListener("pointermove",e=>{
+    const r=$("chart").getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top; let b=null,bd=1e9;
+    for(const q of pts){ const d=Math.hypot(q.x-x,(q.y-y)); if(d<bd){bd=d;b=q;} }
+    if(!b||bd>60){hide(); return;}
+    const h=document.getElementById("hl"); h.setAttribute("cx",b.x); h.setAttribute("cy",b.y); h.setAttribute("visibility","visible");
+    tip.innerHTML='<b>'+esc(b.a.name)+'</b> · '+fmt(b.p.t)+(b.p.t===new Date(D.checkedAt).getTime()?' (지금)':'')+'<br>'+scoreFull(b.p.score)+' · 첫 기록 대비 '+sgn(b.p.score-b.a.series[0].score)+' LP';
+    tip.hidden=false; const tw=tip.offsetWidth/2; tip.style.left=Math.min(r.width-tw-4,Math.max(tw+4,b.x))+"px"; tip.style.top=(b.y<70?b.y+70:b.y)+"px";
+  });
+  box.addEventListener("pointerleave",hide);
+})();
+
+/* ---------- 맞대결 ---------- */
+function renderCompareInit(){
+  const opt=A.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+(a.person?' ('+esc(a.person)+')':'')+'</option>').join("");
+  $("cmpA").innerHTML=opt; $("cmpB").innerHTML=opt;
+  const s=A.slice().sort((a,b)=>(b.score||0)-(a.score||0)); $("cmpA").value=s[0].id; $("cmpB").value=(s[1]||s[0]).id;
+  $("cmpA").onchange=$("cmpB").onchange=renderCompare; renderCompare();
+}
+function renderCompare(){
+  const a=A.find(x=>x.id===$("cmpA").value), b=A.find(x=>x.id===$("cmpB").value);
+  const rows=[
+    ["티어",x=>x.score,x=>esc(x.rankText||"–")],
+    ["시즌 승률",x=>x.wr,x=>x.wr!=null?x.wr.toFixed(1)+"% ("+x.wins+"승 "+x.losses+"패)":"–"],
+    ["판수",x=>x.games,x=>x.games.toLocaleString()+"판"],
+    ["7일 LP 변화",x=>x.d7,x=>x.d7!=null?sgn(x.d7)+" LP":"기록 없음"],
+    ["최근 솔랭",x=>x.formWr,x=>x.solo.length?x.formW+"승 "+(x.solo.length-x.formW)+"패":"없음"],
+    ["평균 KDA",x=>x.kda,x=>x.kda!=null?x.kda.toFixed(2):"–"],
+    ["분당 CS",x=>x.csm,x=>x.csm!=null?String(x.csm):"–"],
+    ["주 챔피언",()=>null,x=>(x.champs||[]).slice(0,3).map(c=>esc(c.name)+" "+c.wr+"%").join(", ")||"–"],
+    ["벌레 지수 (낮을수록 좋음)",x=>x.bug!=null?-x.bug:null,x=>x.bug!=null?x.bug+"점 · "+verdict(x.bug)[0]:"–"],
+    ["승급까지",x=>x.toNext!=null?-x.toNext:null,x=>x.toNext!=null?x.toNext+" LP":"–"]
+  ];
+  $("cmp").innerHTML='<table class="cmp"><thead><tr><th></th><th><span class="dot" style="display:inline-block;background:'+a.color+'"></span> '+esc(a.name)+'</th><th><span class="dot" style="display:inline-block;background:'+b.color+'"></span> '+esc(b.name)+'</th></tr></thead><tbody>'
+    +rows.map(r=>{const va=r[1](a),vb=r[1](b); const ba=va!=null&&vb!=null&&va>vb, bb=va!=null&&vb!=null&&vb>va; return '<tr><td>'+r[0]+'</td><td'+(ba?' class="best"':'')+'>'+r[2](a)+'</td><td'+(bb?' class="best"':'')+'>'+r[2](b)+'</td></tr>';}).join("")
+    +'</tbody></table>';
+}
+
+/* ---------- 겹치는 챔피언 ---------- */
+function renderChamps(){
+  const map={};
+  A.forEach(a=>(a.champs||[]).forEach(c=>{ if(c.play>=5) (map[c.name]=map[c.name]||[]).push({a,c}); }));
+  const list=Object.keys(map).filter(k=>map[k].length>=2).map(k=>({k,e:map[k].sort((x,y)=>y.c.wr-x.c.wr||y.c.play-x.c.play),tot:map[k].reduce((s,x)=>s+x.c.play,0)})).sort((x,y)=>y.e.length-x.e.length||y.tot-x.tot).slice(0,9);
+  $("champs").innerHTML=list.length?list.map(g=>'<div class="card pad cc"><h3>'+esc(g.k)+' <span class="small" style="font-weight:400">· '+g.e.length+'개 계정 · '+g.tot+'판</span></h3>'
+    +g.e.map((x,i)=>'<div class="r"><span class="nm"><span class="dot" style="display:inline-block;background:'+x.a.color+';margin-right:6px"></span>'+esc(x.a.name)+(i===0?'<span class="tagb">최고</span>':'')+'</span><span class="small" style="text-align:right">'+x.c.play+'판</span><span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:13px;text-align:right">'+x.c.wr+'%</b><span class="bar"><div style="width:'+x.c.wr+'%;background:var(--ink2)"></div></span></span></div>').join("")+'</div>').join(""):'<p class="empty">겹치는 챔피언이 아직 없어요.</p>';
+}
+
+function renderLog(){
+  const ev=D.events||[];
+  $("logbox").innerHTML=ev.length?'<ul class="log">'+ev.slice(0,40).map(e=>'<li><time>'+fmt(e.t)+'</time><span>'+evLine(e)+'</span></li>').join("")+'</ul>':'<p class="empty" style="margin:0">아직 기록된 변화가 없어요. 누군가 솔랭을 돌리면 다음 확인 때 여기에 쌓여요.</p>';
+}
+
+function renderTft(){
+  const host=$("tft-board"), tiles=$("tft-tiles");
+  if(!TD){
+    tiles.innerHTML=""; host.innerHTML='<tr><td colspan="6">TFT 데이터를 불러오지 못했어요. tft-data.json을 확인해 주세요. ('+esc(TFTERR||"파일 없음")+')</td></tr>'; return;
+  }
+  const accounts=(TD.accounts||[]).map((a,i)=>Object.assign({},a,{color:"var(--s"+(i%8+1)+")"}));
+  const ranked=accounts.filter(a=>a.rank).sort((a,b)=>(b.rank.score||0)-(a.rank.score||0));
+  const first=ranked[0];
+  const previous=accounts.filter(a=>a.previousRank).sort((a,b)=>(b.previousRank.score||0)-(a.previousRank.score||0))[0];
+  const tile=(k,v,sub)=>'<div class="tile"><span class="k">'+k+'</span><span class="n">'+v+'</span><span class="v">'+sub+'</span></div>';
+  const currentSet=(accounts.find(a=>a.set)||{}).set;
+  tiles.innerHTML=tile("현재 랭크 계정",ranked.length+" / "+accounts.length,"현재 세트 기준")
+    +tile("이전 세트 기록 중 최고",previous?esc(previous.previousRankText):"기록 없음",previous?esc(previous.name)+" · 세트 "+esc(previous.previousSet||"?"):"이전 세트 기록 없음")
+    +tile("현재 세트",currentSet?"세트 "+esc(currentSet):"확인 중",TD.checkedAt?"마지막 확인 "+esc(fmt(TD.checkedAt)):"조회 후 표시");
+  const rows=accounts.slice().sort((a,b)=>{
+    if(a.rank&&!b.rank)return -1; if(!a.rank&&b.rank)return 1;
+    return (b.rank&&b.rank.score||b.previousRank&&b.previousRank.score||0)-(a.rank&&a.rank.score||a.previousRank&&a.previousRank.score||0)||a.id.localeCompare(b.id);
+  });
+  host.innerHTML=rows.length?rows.map((a,i)=>{
+    const rank=a.rank, color=rank?TIER_COLOR[rank.tier]:"var(--line)";
+    const rankHtml=rank?'<span class="tchip" style="--tc:'+color+'"><i></i>'+esc(rank.tierKo+(rank.div?" "+rank.div:""))+'</span>'+(a.rankText?'<span class="tft-person">'+esc(a.rankText)+'</span>':''):'<span class="tchip">'+esc(a.rankText||"랭크 정보 없음")+'</span>'+(a.previousRankText?'<span class="tft-person">최근 기록 · 세트 '+esc(a.previousSet||"?")+" · "+esc(a.previousRankText)+'</span>':'');
+    const lp=rank?'<div class="tft-lp"><span class="bar"><div style="width:'+Math.max(2,Math.min(100,rank.lp))+'%;background:'+color+'"></div></span><b>'+rank.lp+' LP</b></div>':'–';
+    const status=a.error?'<span class="down">조회 실패</span>':rank?'확인 완료':a.rankText==='언랭크'?'현재 언랭크':'기록 확인 필요';
+    return '<tr><td>'+(rank?ranked.indexOf(a)+1:"–")+'</td><td><span class="tft-account"><span class="dot" style="display:inline-block;background:'+a.color+';margin-right:6px"></span>'+esc(a.name)+'</span><span class="tft-person">#'+esc(a.tag)+' · '+esc(a.person||"")+'</span></td><td class="tft-rank">'+rankHtml+'</td><td>'+lp+'</td><td class="tft-set">'+(a.set?"세트 "+esc(a.set):"–")+'</td><td>'+status+'<span class="tft-person">'+(a.url?'<a href="'+esc(a.url)+'" target="_blank" rel="noopener">OP.GG</a>':"")+'</span></td></tr>';
+  }).join(""):'<tr><td colspan="6" class="small">TFT 데이터가 아직 없어요. python tft_check.py를 실행해 주세요.</td></tr>';
+  $("tft-stamp").textContent="출처 OP.GG · 확인 시각 "+(TD.checkedAt?fmt(TD.checkedAt):"미확인")+" · 현재 TFT 랭크 티어만 비교합니다.";
+  if(state.game==="tft") $("stamp").innerHTML="롤체 마지막 수집 <b>"+(TD.checkedAt?fmt(TD.checkedAt):"미확인")+"</b>";
+  const events=TD.events||[];
+  $("tft-log").innerHTML=events.length?'<ul class="log">'+events.slice(0,40).map(e=>'<li><time>'+esc(fmt(e.t))+'</time><span><b>'+esc(e.id)+'</b> '+esc((e.from&&e.from.set?'세트 '+e.from.set+' ':'')+(e.from&&e.from.rankText||"기록 없음"))+' → <b>'+esc((e.to&&e.to.set?'세트 '+e.to.set+' ':'')+(e.to&&e.to.rankText||"랭크 없음"))+'</b></span></li>').join("")+'</ul>':'<p class="empty" style="margin:0">아직 롤체 랭크 변화 기록이 없어요.</p>';
+}
+})();
+</script>
+
+
+</body></html>
